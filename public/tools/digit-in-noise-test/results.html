@@ -15,6 +15,7 @@
       <select id="uiLang" aria-label="Language" data-i18n-title="languageLabel">
         <option value="english">English</option>
         <option value="mandarin">普通话</option>
+        <option value="cantonese">繁體中文（粵語）</option>
       </select>
     </div>
   </header>
@@ -74,7 +75,7 @@
     </div>
   </main>
 
-  <script src="js/i18n.js?v=idin-20260907-guide-1"></script>
+  <script src="js/i18n.js?v=idin-20261129-cantonese-ui-1"></script>
   <script src="js/app.js?v=idin-20260907-guide-1"></script>
   <script>
     // —— 同域 API 辅助：不依赖 API_BASE，一律发到 /api/... ——
@@ -382,6 +383,8 @@
         document.getElementById('noDiffsMsg').style.display = '';
       }
     }
+
+    document.addEventListener('uiLanguageChanged', () => renderUploadState(currentUploadRecord));
 
     document.addEventListener('DOMContentLoaded', async () => {
       // UI 语言初始化
