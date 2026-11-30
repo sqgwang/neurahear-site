@@ -97,7 +97,7 @@ async function runCondition(condition) {
 (async () => {
   for (const condition of ['2f', '2b', '3f', '3b', '5f']) {
     const result = await runCondition(condition);
-    assert.equal(result.destination, 'results.html');
+    assert.equal(result.destination, 'results.html?v=idin-20261130-ui-cache-1');
     const formal = result.trials.filter(trial => !trial.practice);
     assert.equal(formal.length, 24);
     assert.equal(result.trials.filter(trial => trial.practice).length, 4);
@@ -111,7 +111,7 @@ async function runCondition(condition) {
   const order = ['3b', '5f', '2b', '3f', '2f'];
   const multiple = await runCondition(order);
   assert.deepEqual(Array.from(multiple.offered), order);
-  assert.equal(multiple.destination, 'results.html');
+  assert.equal(multiple.destination, 'results.html?v=idin-20261130-ui-cache-1');
   assert.equal(multiple.playbackCount, 28 * order.length);
   for (const condition of order) {
     assert.equal(multiple.result.condResults[condition].SRT, -1);

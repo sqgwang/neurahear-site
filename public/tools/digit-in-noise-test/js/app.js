@@ -565,7 +565,7 @@ function showConditionIntro() {
   const userInfo = JSON.parse(localStorage.getItem('userInfo') || '{}');
   if (!userInfo || !userInfo.stimLang || !Array.isArray(userInfo.testConditions) || userInfo.testConditions.length === 0) {
     if (status) status.textContent = t('missingInfo');
-    location.href = 'info.html';
+    location.href = 'info.html?v=idin-20261130-ui-cache-1';
     return;
   }
 
@@ -699,7 +699,7 @@ async function startTrialPlay() {
     disableKeypad(true);
     setTestStage('error');
     setStatusMessage('missingInfo', 'warning');
-    location.href = 'index.html';
+    location.href = 'index.html?v=idin-20261130-ui-cache-1';
     return;
   }
 
@@ -944,7 +944,7 @@ async function submitInput() {
       localStorage.setItem('din_session', JSON.stringify(session));
       setStatusMessage('allComplete', 'success');
       await sleep(1200);
-      location.href = 'results.html';
+      location.href = 'results.html?v=idin-20261130-ui-cache-1';
       return;
     } else {
       const nextCond = session.conditionOrder[session.currentCondIdx];
@@ -966,7 +966,7 @@ async function submitInput() {
 /* ========== NAV / RESULTS ========== */
 function proceedToNextCondition() {
   session.currentCondIdx++;
-  if (session.currentCondIdx >= session.conditionOrder.length) location.href = 'results.html';
+  if (session.currentCondIdx >= session.conditionOrder.length) location.href = 'results.html?v=idin-20261130-ui-cache-1';
   else startTrialPlay();
 }
 

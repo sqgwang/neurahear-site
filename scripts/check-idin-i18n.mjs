@@ -61,7 +61,11 @@ for (const page of ['index', 'info', 'calibrate', 'test', 'results']) {
   const select = html.match(/<select\b[^>]*\bid="uiLang"[^>]*>([\s\S]*?)<\/select>/)[1];
   const options = [...select.matchAll(/<option\b[^>]*value="([^"]+)"/g)].map(match => match[1]);
   assert.deepEqual(options, ['english', 'mandarin', 'cantonese'], page);
-  assert.ok(html.includes('js/i18n.js?v=idin-20261129-cantonese-ui-1'), page);
+  assert.ok(html.includes('js/i18n.js?v=idin-20261130-ui-cache-1'), page);
+  assert.ok(html.includes('js/app.js?v=idin-20261130-ui-cache-1'), page);
+  for (const match of html.matchAll(/location\.href\s*=\s*'([^']+)'/g)) {
+    assert.ok(match[1].endsWith('.html?v=idin-20261130-ui-cache-1'), page + ': ' + match[1]);
+  }
   for (const match of html.matchAll(/data-i18n(?:-title)?="([^"]+)"/g)) {
     assert.ok(dictionaries.cantonese[match[1]], page + ': ' + match[1]);
   }
@@ -78,4 +82,7 @@ assert.equal(nodes.get('uploadBadge').textContent, 'Saved to server. Record ID: 
 context.setUILanguage('cantonese');
 assert.equal(nodes.get('uploadBadge').textContent, '已儲存至伺服器。紀錄編號：QA');
 assert.equal(vm.runInContext('JSON.stringify(currentUploadRecord)', context), before);
-console.log('PASS iDIN three-language interfaces: complete dictionaries, placeholders, page selectors, zh-HK, upload status, unchanged stimulus/session/calibration data');
+for (const match of fs.readFileSync(root + 'js/app.js', 'utf8').matchAll(/location\.href\s*=\s*'([^']+)'/g)) {
+  assert.ok(match[1].endsWith('.html?v=idin-20261130-ui-cache-1'), match[1]);
+}
+console.log('PASS iDIN three-language interfaces: complete dictionaries, placeholders, versioned page flow, zh-HK, upload status, unchanged stimulus/session/calibration data');
