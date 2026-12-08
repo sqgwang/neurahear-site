@@ -23,15 +23,16 @@
   const renderAnswer = () => {
     drawDigits(el('guideAnswer'), answer, context.nDigits);
     el('guideAnswer').setAttribute('aria-label', t('guideYourAnswer', { answer: answer.split('').join(' ') || t('guideEmpty') }));
-    el('guideFeedback').textContent = t(feedback || 'guideTryHint', { answer: expected().split('').join(' '), count: context.nDigits });
+    el('guideFeedback').textContent = t(feedback || 'guideTryHint', { answer: expected().split('').join(' '), heard: digits().join(' '), count: context.nDigits });
     el('guideFeedback').dataset.tone = feedback ? 'warning' : '';
   };
   const render = (focus = true) => {
     dialog.dataset.step = String(step);
     el('guideStep').textContent = recap ? t('guideNewCondition') : t('guideStep', { step: step + 1 });
-    el('guideTitle').textContent = t(recap ? 'cond_' + context.id : ['guideListenTitle', 'guideTryTitle', 'guideReadyTitle'][step]);
+    el('guideTitle').textContent = t(recap || (step === 0 && context.dir === 'backward')
+      ? 'cond_' + context.id : ['guideListenTitle', 'guideTryTitle', 'guideReadyTitle'][step]);
     el('guideText').textContent = step === 0
-      ? t('guideListenText', { count: context.nDigits })
+      ? t(context.dir === 'backward' ? 'guideListenBackwardText' : 'guideListenText', { count: context.nDigits })
       : t(context.dir === 'backward' ? 'guideBackward' : 'guideForward');
     el('guideExampleLabel').textContent = t('guideExampleLabel');
     drawDigits(el('guideHeard'), digits(), context.nDigits);
@@ -39,8 +40,9 @@
     el('guideHeard').classList.toggle('guide-animate', step === 0);
     el('guideReplay').hidden = step !== 0;
     el('guideTry').hidden = step !== 1;
-    el('guideResult').hidden = step !== 2;
-    if (step === 2) {
+    const showExampleAnswer = step === 2 || (step === 0 && context.dir === 'backward');
+    el('guideResult').hidden = !showExampleAnswer;
+    if (showExampleAnswer) {
       drawDigits(el('guideExpected'), expected(), context.nDigits);
       el('guideExpected').setAttribute('aria-label', t('guideYourAnswer', { answer: expected().split('').join(' ') }));
     }
@@ -60,7 +62,8 @@
     context = window.getDinGuidanceContext();
     if (!context) return;
     review = isReview;
-    recap = !review && !context.firstCondition;
+    // Every new backward condition needs the reversal exercise, even after a forward test.
+    recap = !review && !context.firstCondition && context.dir !== 'backward';
     step = recap ? 2 : 0;
     answer = '';
     feedback = '';
@@ -80,7 +83,8 @@
       step = 2;
       render();
     } else {
-      feedback = answer.length !== context.nDigits ? 'guideIncomplete' : 'guideTryAgain';
+      feedback = answer.length !== context.nDigits ? 'guideIncomplete'
+        : context.dir === 'backward' && answer === digits().join('') ? 'guideReverseReminder' : 'guideTryAgain';
       renderAnswer();
     }
   };
