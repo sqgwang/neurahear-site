@@ -100,21 +100,21 @@ async function runCondition(condition) {
 (async () => {
   for (const condition of ['2f', '2b', '3f', '3b', '5f']) {
     const result = await runCondition(condition);
-    assert.equal(result.destination, 'results.html?v=idin-20261208-backward-guide-1');
+    assert.equal(result.destination, 'results.html?v=idin-20261208-condition-guide-2');
     const formal = result.trials.filter(trial => !trial.practice);
     assert.equal(formal.length, 24);
     assert.equal(result.trials.filter(trial => trial.practice).length, 4);
     assert.equal(result.playbackCount, 28);
     assert.deepEqual(Array.from(formal, trial => trial.presentedSNR), Array.from({ length: 24 }, (_, i) => i % 2 ? -2 : 0));
     assert.equal(result.result.condResults[condition].SRT, -1);
-    assert.ok(formal.every(trial => trial.uiVersion === 'idin-20261208-backward-guide-1'));
+    assert.ok(formal.every(trial => trial.uiVersion === 'idin-20261208-condition-guide-2'));
     assert.equal(formal.filter(trial => trial.correct).length, 12);
     console.log('PASS', condition, 'practice retry, response validation, 24 trials, SNR steps, SRT, UI version');
   }
   const order = ['3b', '5f', '2b', '3f', '2f'];
   const multiple = await runCondition(order);
   assert.deepEqual(Array.from(multiple.offered), order);
-  assert.equal(multiple.destination, 'results.html?v=idin-20261208-backward-guide-1');
+  assert.equal(multiple.destination, 'results.html?v=idin-20261208-condition-guide-2');
   assert.equal(multiple.playbackCount, 28 * order.length);
   for (const condition of order) {
     assert.equal(multiple.result.condResults[condition].SRT, -1);

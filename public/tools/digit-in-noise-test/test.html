@@ -87,7 +87,7 @@
     </div>
     <h2 id="guideTitle" tabindex="-1"></h2>
     <p id="guideText"></p>
-    <div class="guide-example">
+    <div id="guideExample" class="guide-example">
       <p id="guideExampleLabel"></p>
       <div id="guideHeard" class="guide-digits" aria-label="Example"></div>
       <button id="guideReplay" class="tutorial-link" type="button" data-i18n="guideReplay">Show again</button>
@@ -106,6 +106,7 @@
       <p data-i18n="guideAnswerLabel">You enter:</p>
       <div id="guideExpected" class="guide-digits"></div>
     </div>
+    <p id="guidePracticeDetails" hidden></p>
     <p id="guideNote"></p>
     <div class="guide-actions">
       <button id="guideBack" class="secondary" type="button" data-i18n="guideBack">Back</button>
@@ -113,9 +114,9 @@
     </div>
   </dialog>
 
-  <script src="js/i18n.js?v=idin-20261208-backward-guide-1"></script>
-  <script src="js/app.js?v=idin-20261208-backward-guide-1"></script>
-  <script src="js/tutorial.js?v=idin-20261208-backward-guide-1"></script>
+  <script src="js/i18n.js?v=idin-20261208-condition-guide-2"></script>
+  <script src="js/app.js?v=idin-20261208-condition-guide-2"></script>
+  <script src="js/tutorial.js?v=idin-20261208-condition-guide-2"></script>
   <script>
     document.addEventListener('DOMContentLoaded', async () => {
       const sel = document.getElementById('uiLang');

@@ -75,8 +75,8 @@
     <div id="calibMsg" class="note inline-message" aria-live="polite"></div>
   </main>
 
-  <script src="js/i18n.js?v=idin-20261208-backward-guide-1"></script>
-  <script src="js/app.js?v=idin-20261208-backward-guide-1"></script>
+  <script src="js/i18n.js?v=idin-20261208-condition-guide-2"></script>
+  <script src="js/app.js?v=idin-20261208-condition-guide-2"></script>
   <script>
     // calibration wiring
     document.addEventListener('DOMContentLoaded', async () => {
@@ -88,7 +88,7 @@
       const userInfo = JSON.parse(localStorage.getItem('userInfo') || '{}');
       if (!userInfo || !userInfo.stimLang) {
         alert(t('missingInfo'));
-        location.href = 'index.html?v=idin-20261208-backward-guide-1';
+        location.href = 'index.html?v=idin-20261208-condition-guide-2';
         return;
       }
 
@@ -353,7 +353,7 @@
         }));
         stopNoiseLoop();
         // go to test page
-        location.href = 'test.html?v=idin-20261208-backward-guide-1';
+        location.href = 'test.html?v=idin-20261208-condition-guide-2';
       });
     });
   </script>

@@ -4,7 +4,7 @@
 // 重要：不要在此文件覆盖 setUILanguage（i18n.js 提供翻译功能）
 
 /* ========== CONFIG ========== */
-const APP_VERSION = 'iDIN-2026-12-backward-guide-1';
+const APP_VERSION = 'iDIN-2026-12-condition-guide-2';
 const STEP_DB = 2;
 const START_SNR = 0;
 const SNR_MIN = -30;
@@ -565,7 +565,7 @@ function showConditionIntro() {
   const userInfo = JSON.parse(localStorage.getItem('userInfo') || '{}');
   if (!userInfo || !userInfo.stimLang || !Array.isArray(userInfo.testConditions) || userInfo.testConditions.length === 0) {
     if (status) status.textContent = t('missingInfo');
-    location.href = 'info.html?v=idin-20261208-backward-guide-1';
+    location.href = 'info.html?v=idin-20261208-condition-guide-2';
     return;
   }
 
@@ -643,7 +643,7 @@ window.recordDinGuidance = action => {
   const condition = session.conditionOrder[session.currentCondIdx];
   if (!COND_DEFS[condition]) return;
   session.guidance ||= {};
-  session.guidance[condition] = { version: 'idin-20261208-backward-guide-1', action, at: new Date().toISOString() };
+  session.guidance[condition] = { version: 'idin-20261208-condition-guide-2', action, at: new Date().toISOString() };
   localStorage.setItem('din_session', JSON.stringify(session));
 };
 
@@ -699,7 +699,7 @@ async function startTrialPlay() {
     disableKeypad(true);
     setTestStage('error');
     setStatusMessage('missingInfo', 'warning');
-    location.href = 'index.html?v=idin-20261208-backward-guide-1';
+    location.href = 'index.html?v=idin-20261208-condition-guide-2';
     return;
   }
 
@@ -872,7 +872,7 @@ async function submitInput() {
   const correct = (input === expectedResponse);
 
   const trialRec = {
-    uiVersion: 'idin-20261208-backward-guide-1',
+    uiVersion: 'idin-20261208-condition-guide-2',
     participantId: (session.userInfo && session.userInfo.pid) || '',
     language: (session.userInfo && session.userInfo.stimLang) || '',
     condition: currCond,
@@ -944,7 +944,7 @@ async function submitInput() {
       localStorage.setItem('din_session', JSON.stringify(session));
       setStatusMessage('allComplete', 'success');
       await sleep(1200);
-      location.href = 'results.html?v=idin-20261208-backward-guide-1';
+      location.href = 'results.html?v=idin-20261208-condition-guide-2';
       return;
     } else {
       const nextCond = session.conditionOrder[session.currentCondIdx];
@@ -966,7 +966,7 @@ async function submitInput() {
 /* ========== NAV / RESULTS ========== */
 function proceedToNextCondition() {
   session.currentCondIdx++;
-  if (session.currentCondIdx >= session.conditionOrder.length) location.href = 'results.html?v=idin-20261208-backward-guide-1';
+  if (session.currentCondIdx >= session.conditionOrder.length) location.href = 'results.html?v=idin-20261208-condition-guide-2';
   else startTrialPlay();
 }
 

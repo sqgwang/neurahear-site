@@ -8,7 +8,6 @@
   let answer = '';
   let feedback = '';
   let review = false;
-  let recap = false;
   const digits = () => [2, 7, 4, 1, 9].slice(0, context.nDigits);
   const expected = () => (context.dir === 'backward' ? digits().reverse() : digits()).join('');
   const drawDigits = (target, values, count) => {
@@ -28,19 +27,21 @@
   };
   const render = (focus = true) => {
     dialog.dataset.step = String(step);
-    el('guideStep').textContent = recap ? t('guideNewCondition') : t('guideStep', { step: step + 1 });
-    el('guideTitle').textContent = t(recap || (step === 0 && context.dir === 'backward')
-      ? 'cond_' + context.id : ['guideListenTitle', 'guideTryTitle', 'guideReadyTitle'][step]);
+    el('guideStep').textContent = t('guideStep', { step: step + 1 });
+    el('guideTitle').textContent = t(step === 0
+      ? (context.dir === 'backward' ? 'guideBackwardTitle' : 'guideForwardTitle')
+      : ['guideListenTitle', 'guideTryTitle', 'guideReadyTitle'][step], { count: context.nDigits });
     el('guideText').textContent = step === 0
       ? t(context.dir === 'backward' ? 'guideListenBackwardText' : 'guideListenText', { count: context.nDigits })
-      : t(context.dir === 'backward' ? 'guideBackward' : 'guideForward');
+      : t(context.dir === 'backward' ? 'guideBackward' : 'guideForward', { count: context.nDigits });
     el('guideExampleLabel').textContent = t('guideExampleLabel');
+    el('guideExample').hidden = step === 2;
     drawDigits(el('guideHeard'), digits(), context.nDigits);
     el('guideHeard').setAttribute('aria-label', t('guideHeard', { digits: digits().join(' ') }));
     el('guideHeard').classList.toggle('guide-animate', step === 0);
     el('guideReplay').hidden = step !== 0;
     el('guideTry').hidden = step !== 1;
-    const showExampleAnswer = step === 2 || (step === 0 && context.dir === 'backward');
+    const showExampleAnswer = step !== 1;
     el('guideResult').hidden = !showExampleAnswer;
     if (showExampleAnswer) {
       drawDigits(el('guideExpected'), expected(), context.nDigits);
@@ -48,7 +49,9 @@
     }
     el('guideNote').textContent = step === 0 ? t('guideSilent') : step === 1 ? t('guideNotScored')
       : t('guideReadyText', { answer: expected().split('').join(' ') });
-    el('guideBack').hidden = step === 0 || recap;
+    el('guidePracticeDetails').hidden = step !== 2 || (review && context.started);
+    el('guidePracticeDetails').textContent = t('guidePracticeDetails');
+    el('guideBack').hidden = step === 0;
     el('guideNext').hidden = step === 1;
     el('guideNext').textContent = t(step === 2 ? (review && context.started ? 'guideReturn' : 'guideStart') : 'guideNext');
     if (step === 1) renderAnswer();
@@ -62,9 +65,8 @@
     context = window.getDinGuidanceContext();
     if (!context) return;
     review = isReview;
-    // Every new backward condition needs the reversal exercise, even after a forward test.
-    recap = !review && !context.firstCondition && context.dir !== 'backward';
-    step = recap ? 2 : 0;
+    // Rehearse each new rule and digit count, including forward tests after backward tests.
+    step = 0;
     answer = '';
     feedback = '';
     dialog.showModal();
@@ -84,7 +86,8 @@
       render();
     } else {
       feedback = answer.length !== context.nDigits ? 'guideIncomplete'
-        : context.dir === 'backward' && answer === digits().join('') ? 'guideReverseReminder' : 'guideTryAgain';
+        : context.dir === 'backward' && answer === digits().join('') ? 'guideReverseReminder'
+          : context.dir === 'forward' && answer === digits().reverse().join('') ? 'guideForwardReminder' : 'guideTryAgain';
       renderAnswer();
     }
   };
@@ -97,7 +100,7 @@
   el('guideSkip').addEventListener('click', () => close('skipped'));
   dialog.addEventListener('cancel', event => { event.preventDefault(); close('skipped'); });
   el('guideNext').addEventListener('click', () => {
-    if (step === 2) close(recap ? 'acknowledged' : 'completed', !(review && context.started));
+    if (step === 2) close('completed', !(review && context.started));
     else { step++; render(); }
   });
   el('guideBack').addEventListener('click', () => { step--; render(); });
