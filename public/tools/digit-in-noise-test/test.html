@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <title>iDIN Test</title>
+  <link rel="stylesheet" href="css/jc.css?v=idin-20261209-jc-1">
+  <script src="js/jc-project.js?v=idin-20261209-jc-1"></script>
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <link rel="stylesheet" href="css/styles.css?v=idin-20260907-guide-1" />
   <link rel="stylesheet" href="css/participant.css?v=idin-20260907-guide-1">
@@ -114,14 +116,14 @@
     </div>
   </dialog>
 
-  <script src="js/i18n.js?v=idin-20261208-condition-guide-2"></script>
-  <script src="js/app.js?v=idin-20261208-condition-guide-2"></script>
-  <script src="js/tutorial.js?v=idin-20261208-condition-guide-2"></script>
+  <script src="js/i18n.js?v=idin-20261209-jc-1"></script>
+  <script src="js/app.js?v=idin-20261209-jc-1"></script>
+  <script src="js/tutorial.js?v=idin-20261209-jc-1"></script>
   <script>
     document.addEventListener('DOMContentLoaded', async () => {
       const sel = document.getElementById('uiLang');
-      sel.value = localStorage.getItem('uiLang') || 'english';
-      sel.addEventListener('change', () => { localStorage.setItem('uiLang', sel.value); setUILanguage(sel.value); });
+      sel.value = (window.dinStorage || localStorage).getItem('uiLang') || 'english';
+      sel.addEventListener('change', () => { (window.dinStorage || localStorage).setItem('uiLang', sel.value); setUILanguage(sel.value); });
       setUILanguage(sel.value);
 
       // prepare UI
@@ -144,6 +146,7 @@
       });
 
       document.getElementById('playTrial').addEventListener('click', async () => {
+        if (window.dinProject && !window.jcAudioReady) { await window.prepareJcTest(); return; }
         // calling startTrialPlay which is in app.js
         document.getElementById('statusMsg').textContent = '';
         await startTrialPlay(); // render and play; returns when play finished and input enabled
@@ -154,7 +157,8 @@
       });
 
       // auto-start condition intro (showConditionIntro in app.js)
-      showConditionIntro();
+      if (window.dinProject) await window.prepareJcTest();
+      else showConditionIntro();
     });
   </script>
 </body>

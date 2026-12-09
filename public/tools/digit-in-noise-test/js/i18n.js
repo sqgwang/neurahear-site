@@ -1,3 +1,4 @@
+const languageStore = window.dinStorage || localStorage;
 // js/i18n.js
 const translations = {
   english: {
@@ -36,7 +37,7 @@ const translations = {
 
 function setUILanguage(lang) {
   document.documentElement.lang = ({ mandarin: 'zh-CN', cantonese: 'zh-HK', english: 'en' })[lang] || 'en';
-  localStorage.setItem('uiLang', lang);
+  languageStore.setItem('uiLang', lang);
   document.querySelectorAll('[data-i18n]').forEach(el => {
     const key = el.dataset.i18n;
     const text = (translations[lang] && translations[lang][key]) || (translations['english'][key]) || key;
@@ -333,7 +334,7 @@ Object.assign(translations.mandarin, {
 
 // 2) 简单取词 + 占位符替换
 function t(key, vars) {
-  const lang = localStorage.getItem('uiLang') || 'english';
+  const lang = languageStore.getItem('uiLang') || 'english';
   const fall = (translations['english'] && translations['english'][key]) || key;
   let s = (translations[lang] && translations[lang][key]) || fall;
   if (vars && typeof s === 'string') {
@@ -369,13 +370,13 @@ function initSegmentedLanguage() {
   const radios = seg.querySelectorAll('input[name="segLang"]');
   const apply = (lang) => {
     if (select) select.value = lang;
-    localStorage.setItem('uiLang', lang);
+    languageStore.setItem('uiLang', lang);
     setUILanguage(lang);
     radios.forEach(r => r.checked = (r.value === lang));
   };
 
   // 初始化：读取本地语言或当前下拉
-  const saved = localStorage.getItem('uiLang') || select.value || 'english';
+  const saved = languageStore.getItem('uiLang') || select.value || 'english';
   apply(saved);
 
   // 分段切换 -> 应用语言

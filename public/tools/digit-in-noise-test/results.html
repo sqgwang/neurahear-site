@@ -4,6 +4,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <title data-i18n="resultsTitle2">Results</title>
+  <link rel="stylesheet" href="css/jc.css?v=idin-20261209-jc-1">
+  <script src="js/jc-project.js?v=idin-20261209-jc-1"></script>
   <link rel="stylesheet" href="css/styles.css?v=idin-20260907-guide-1" />
   <link rel="stylesheet" href="css/participant.css?v=idin-20260907-guide-1">
 </head>
@@ -75,8 +77,8 @@
     </div>
   </main>
 
-  <script src="js/i18n.js?v=idin-20261208-condition-guide-2"></script>
-  <script src="js/app.js?v=idin-20261208-condition-guide-2"></script>
+  <script src="js/i18n.js?v=idin-20261209-jc-1"></script>
+  <script src="js/app.js?v=idin-20261209-jc-1"></script>
   <script>
     // —— 同域 API 辅助：不依赖 API_BASE，一律发到 /api/... ——
     function apiUrl(path) {
@@ -93,7 +95,7 @@
 
     function readUploadRecord(key) {
       try {
-        return JSON.parse(localStorage.getItem(key) || 'null');
+        return JSON.parse((window.dinStorage || localStorage).getItem(key) || 'null');
       } catch {
         return null;
       }
@@ -101,7 +103,7 @@
 
     function writeUploadRecord(record) {
       record.updatedAt = new Date().toISOString();
-      localStorage.setItem(record.storageKey, JSON.stringify(record));
+      (window.dinStorage || localStorage).setItem(record.storageKey, JSON.stringify(record));
       currentUploadRecord = record;
       return record;
     }
@@ -195,7 +197,7 @@
       } else if (record.status === 'uploading') {
         badge.textContent = t('uploadSaving', vars);
       } else if (record.status === 'failed') {
-        badge.textContent = record.lastError
+        badge.textContent = window.dinProject ? '結果仍保留在此瀏覽器，尚未儲存至伺服器。請通知工作人員，勿清除瀏覽器資料。' : record.lastError
           ? `${t('uploadFailed', vars)} ${record.lastError}`
           : t('uploadFailed', vars);
       } else {
@@ -210,13 +212,13 @@
         ? finalizeAndGetResults()
         : null;
 
-      const din = JSON.parse(localStorage.getItem('din_session') || '{}');
-      const userInfo = JSON.parse(localStorage.getItem('userInfo') || '{}');
-      const uiLang = localStorage.getItem('uiLang') || 'english';
-      const fixedNoiseGain = parseFloat(localStorage.getItem('fixedNoiseGain') || '1');
+      const din = JSON.parse((window.dinStorage || localStorage).getItem('din_session') || '{}');
+      const userInfo = JSON.parse((window.dinStorage || localStorage).getItem('userInfo') || '{}');
+      const uiLang = (window.dinStorage || localStorage).getItem('uiLang') || 'english';
+      const fixedNoiseGain = parseFloat((window.dinStorage || localStorage).getItem('fixedNoiseGain') || '1');
       let calibration = null;
       try {
-        calibration = JSON.parse(localStorage.getItem('din_calibration') || 'null');
+        calibration = JSON.parse((window.dinStorage || localStorage).getItem('din_calibration') || 'null');
       } catch {
         calibration = null;
       }
@@ -247,13 +249,15 @@
       const nFormalTrials = trials.filter(t => t && !t.practice).length;
 
       const meta = {
+        projectId: userInfo.projectId || null,
+        projectProtocolVersion: userInfo.projectProtocolVersion || null,
         appVersion: window.APP_VERSION || 'v1',
         uiLang,
         stimLang: userInfo.stimLang,
         readinessChecks: userInfo.readinessChecks || null,
         readinessConfirmedAt: userInfo.readinessConfirmedAt || null,
         fixedNoiseGain: isFinite(fixedNoiseGain) ? fixedNoiseGain : null,
-        calibration,
+        calibration: userInfo.calibration || calibration,
         conditionOrder: din.conditionOrder || userInfo.testConditions || [],
         conditionOrderOriginal: userInfo.conditionOrderOriginal || userInfo.testConditions || [],
         randomizeConditions: !!userInfo.randomizeConditions,
@@ -387,13 +391,18 @@
     document.addEventListener('uiLanguageChanged', () => renderUploadState(currentUploadRecord));
 
     document.addEventListener('DOMContentLoaded', async () => {
+      if (window.dinProject && (!window.dinProject.validUser(window.dinProject.read('userInfo'))
+        || !window.dinProject.complete(window.dinProject.read('din_session')))) {
+        location.href = window.dinProject.pageURL('jc.html');
+        return;
+      }
       // UI 语言初始化
       const uiLangSel = document.getElementById('uiLang');
-      const savedUILang = localStorage.getItem('uiLang') || 'english';
+      const savedUILang = (window.dinStorage || localStorage).getItem('uiLang') || 'english';
       uiLangSel.value = savedUILang;
       if (typeof setUILanguage === 'function') setUILanguage(savedUILang);
       uiLangSel.addEventListener('change', () => {
-        localStorage.setItem('uiLang', uiLangSel.value);
+        (window.dinStorage || localStorage).setItem('uiLang', uiLangSel.value);
         if (typeof setUILanguage === 'function') setUILanguage(uiLangSel.value);
       });
 
@@ -444,7 +453,7 @@
           const ok = confirm(t('uploadLeaveWarning'));
           if (!ok) return;
         }
-        location.href = 'index.html?v=idin-20261208-condition-guide-2';
+        location.href = window.dinProject ? window.dinProject.pageURL('jc.html') : 'index.html?v=idin-20261209-jc-1';
       });
     });
   </script>

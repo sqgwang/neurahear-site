@@ -199,7 +199,7 @@
       'id','createdAt','participantId','gender','age','education','stimLang','conditions',
       'nFormalTrials','expectedFormalTrials','complete','randomized','fixedNoiseGain','calibrationDb',
       'calibrationConfirmed','calibrationPlayCount','calibrationListenSeconds','calibrationAdjustmentCount',
-      'uploadClientId','uploadAttemptCount','SRTs'
+      'uploadClientId','uploadAttemptCount','SRTs','projectId','dateOfBirth','staffCalibrationConfirmedAt'
     ];
     const rows = currentItems.map(rec => {
       const ui = getUserInfo(rec);
@@ -226,7 +226,10 @@
         getCalibrationAdjustmentCount(rec),
         getUploadClientId(rec),
         getUploadAttemptCount(rec),
-        srtSummary(perC)
+        srtSummary(perC),
+        ui.projectId || rec.meta?.projectId || '',
+        ui.dateOfBirth || '',
+        rec.meta?.calibration?.method === 'staff_confirmed_device_volume' ? rec.meta.calibration.confirmedAt || '' : ''
       ];
     });
     downloadText(`idin_results_summary_${new Date().toISOString().slice(0,10)}.csv`, rowsToCSV([headers].concat(rows)), 'text/csv;charset=utf-8');
@@ -409,6 +412,8 @@
         <div class="note small mono">ID: ${uid}</div>
         <div class="small"><b>PID:</b> ${pid} &nbsp; <b>Gender:</b> ${sex} &nbsp; <b>Age:</b> ${age} &nbsp; <b>Edu(yrs):</b> ${edu} &nbsp; <b>StimLang:</b> ${stim}</div>
         <div class="small"><b>Conditions:</b> ${conds}</div>
+        ${ui.projectId ? `<div class="small"><b>Project:</b> ${esc(ui.projectId)} &nbsp; <b>Date of birth:</b> ${esc(ui.dateOfBirth || '')}</div>` : ''}
+        ${doc.meta?.calibration?.method === 'staff_confirmed_device_volume' ? `<div class="small"><b>Staff device-volume confirmation:</b> ${esc(doc.meta.calibration.confirmedAt || '')}</div>` : ''}
         <div class="small"><b>Calibration:</b> ${esc(calibrationGain == null ? '—' : `${calibrationGain.toFixed(2)}x`)} / ${esc(calibrationDb == null ? '—' : `${calibrationDb} dB`)} &nbsp; <b>Confirmed:</b> ${esc(calibrationConfirmed)} &nbsp; <b>Plays:</b> ${esc(calibrationPlayCount)} &nbsp; <b>Listen(s):</b> ${esc(calibrationListenSeconds)} &nbsp; <b>Adjustments:</b> ${esc(calibrationAdjustmentCount)}</div>
         <div class="small"><b>Upload ID:</b> ${esc(uploadClientId)} &nbsp; <b>Upload attempts:</b> ${esc(uploadAttemptCount)}</div>
 

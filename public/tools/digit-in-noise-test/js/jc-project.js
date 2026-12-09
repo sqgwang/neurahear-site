@@ -1,0 +1,92 @@
+/* Project-specific storage and routing; the research app remains the default. */
+(() => {
+  const active = document.documentElement.dataset.project === 'jc'
+    || new URLSearchParams(location.search).get('project') === 'jc';
+  if (!active) return;
+  const prefix = 'idin_jc_v1:';
+  const version = 'idin-20261209-jc-1';
+  const storage = {
+    getItem(key) {
+      if (key === 'fixedNoiseGain') return '1';
+      if (key === 'uiLang') return 'cantonese';
+      return localStorage.getItem(prefix + key);
+    },
+    setItem(key, value) { localStorage.setItem(prefix + key, String(value)); },
+    removeItem(key) { localStorage.removeItem(prefix + key); }
+  };
+  const read = key => {
+    try { return JSON.parse(storage.getItem(key) || 'null'); } catch { return null; }
+  };
+  const pageURL = name => `${name}?v=${version}&project=jc`;
+  const today = () => {
+    const parts = new Intl.DateTimeFormat('en', {
+      timeZone: 'Asia/Hong_Kong', year: 'numeric', month: '2-digit', day: '2-digit'
+    }).formatToParts(new Date());
+    return ['year', 'month', 'day'].map(type => parts.find(part => part.type === type).value).join('-');
+  };
+  const validBirthDate = value => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+    const date = new Date(value + 'T00:00:00Z');
+    return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value
+      && value >= '1900-01-01' && value <= today();
+  };
+  const calibration = () => {
+    const record = read('device_calibration');
+    return record?.projectId === 'jc-hearing-care' && record?.fixedNoiseGain === 1
+      && record?.stimLang === 'cantonese' && record?.protocolVersion === version
+      && Number.isFinite(Date.parse(record.confirmedAt)) ? record : null;
+  };
+  const validUser = user => !!user && typeof user.pid === 'string' && !!user.pid.trim()
+    && user.projectId === 'jc-hearing-care' && validBirthDate(user.dateOfBirth)
+    && user.stimLang === 'cantonese' && JSON.stringify(user.testConditions) === '["3f","3b"]'
+    && user.calibration?.fixedNoiseGain === 1 && user.calibration?.protocolVersion === version;
+  const complete = session => ['3f', '3b'].every(id => session?.formalIdx?.[id] === 24);
+  window.dinStorage = storage;
+  window.dinProject = { prefix, version, read, pageURL, today, validBirthDate, calibration, validUser, complete };
+  window.prepareJcTest = async () => {
+    if (!validUser(read('userInfo')) || !calibration()) {
+      location.href = pageURL('jc.html');
+      return;
+    }
+    if (complete(read('din_session'))) { location.href = pageURL('results.html'); return; }
+    const play = document.getElementById('playTrial');
+    const review = document.getElementById('reviewTutorial');
+    const status = document.getElementById('statusMsg');
+    play.disabled = true;
+    review.disabled = true;
+    window.jcAudioReady = false;
+    window.dinUI.stage = 'preparing';
+    try {
+      await window.loadLanguageAudio('cantonese', { onProgress: ({ loaded, total }) => {
+        status.textContent = `正在準備聲音（${loaded}/${total}），請稍候。`;
+      } });
+      window.jcAudioReady = true;
+      review.disabled = false;
+      showConditionIntro();
+    } catch {
+      window.dinUI.stage = 'error';
+      status.textContent = '未能載入聲音，請檢查網絡，再點選「播放」重試。';
+      play.disabled = false;
+    }
+  };
+  document.documentElement.dataset.project = 'jc';
+  document.addEventListener('DOMContentLoaded', () => {
+    const selector = document.getElementById('uiLang');
+    if (selector) {
+      selector.value = 'cantonese';
+      const holder = selector.closest('.lang-switch');
+      if (holder) holder.hidden = true;
+    }
+    const brand = document.querySelector('.brand');
+    if (brand) {
+      const image = brand.querySelector('img');
+      brand.replaceChildren();
+      if (image) brand.appendChild(image);
+      brand.appendChild(document.createTextNode('JC Hearing Care'));
+    }
+    const title = document.getElementById('pageTitle');
+    if (title) { title.removeAttribute('data-i18n'); title.textContent = '測試完成，多謝參與'; }
+    const home = document.getElementById('returnHome');
+    if (home) { home.removeAttribute('data-i18n'); home.textContent = '下一位參加者'; }
+  });
+})();

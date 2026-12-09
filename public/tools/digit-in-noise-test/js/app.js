@@ -1,10 +1,11 @@
+const sessionStore = window.dinStorage || localStorage;
 // public/js/app.js
 // 整合版 app.js（已增强：播放时灰化/禁用输入 + 支持实体键盘输入）
 // 支持多条件（2f,2b,3f,3b,5f），practice/formal 分离，离线混音播放，结果汇总（SRT/RT 与差值）
 // 重要：不要在此文件覆盖 setUILanguage（i18n.js 提供翻译功能）
 
 /* ========== CONFIG ========== */
-const APP_VERSION = 'iDIN-2026-12-condition-guide-2';
+const APP_VERSION = 'iDIN-2026-12-jc-1';
 const STEP_DB = 2;
 const START_SNR = 0;
 const SNR_MIN = -30;
@@ -40,7 +41,7 @@ function createSessionId() {
 }
 
 function readStoredNoiseGain() {
-  const value = Number.parseFloat(localStorage.getItem('fixedNoiseGain') || '1.0');
+  const value = Number.parseFloat(sessionStore.getItem('fixedNoiseGain') || '1.0');
   return Number.isFinite(value) && value > 0 ? value : 1.0;
 }
 
@@ -117,7 +118,7 @@ function initEmptySession() {
 let session = initEmptySession();
 (function restoreSession(){
   try {
-    const s = JSON.parse(localStorage.getItem('din_session') || 'null');
+    const s = JSON.parse(sessionStore.getItem('din_session') || 'null');
     if (s) {
       session = Object.assign(initEmptySession(), s);
       session.presentedSNRs = session.presentedSNRs || {};
@@ -249,15 +250,16 @@ async function loadLanguageAudio(lang, options = {}) {
 }
 
 /* ========== NOISE LOOP (calibration) ========== */
-async function startNoiseLoop() {
-  const userInfo = JSON.parse(localStorage.getItem('userInfo') || '{}');
-  if (!userInfo || !userInfo.stimLang) { alert('Missing user info'); return; }
+async function startNoiseLoop(stimLang) {
+  const userInfo = JSON.parse(sessionStore.getItem('userInfo') || '{}');
+  const language = stimLang || userInfo.stimLang;
+  if (!language) { alert('Missing user info'); return; }
   await resumeAudioContextForPlayback();
-  if (!langBuffers[userInfo.stimLang]) {
-    try { await loadLanguageAudio(userInfo.stimLang); } catch (e) { alert('Failed to load audio'); throw e; }
+  if (!langBuffers[language]) {
+    try { await loadLanguageAudio(language); } catch (e) { alert('Failed to load audio'); throw e; }
   }
   stopNoiseLoop();
-  const nb = langBuffers[userInfo.stimLang].noiseBuffer;
+  const nb = langBuffers[language].noiseBuffer;
   const src = audioContext.createBufferSource();
   src.buffer = nb;
   src.loop = true;
@@ -277,8 +279,8 @@ function stopNoiseLoop() {
 }
 function setFixedNoiseGain(v) {
   const next = Number.parseFloat(v);
-  fixedNoiseGain = Number.isFinite(next) && next > 0 ? next : 1.0;
-  localStorage.setItem('fixedNoiseGain', fixedNoiseGain.toString());
+  fixedNoiseGain = window.dinProject ? 1 : (Number.isFinite(next) && next > 0 ? next : 1.0);
+  sessionStore.setItem('fixedNoiseGain', fixedNoiseGain.toString());
   if (noiseLoopGain) noiseLoopGain.gain.value = fixedNoiseGain;
 }
 
@@ -562,10 +564,14 @@ function showConditionIntro() {
   // 1) 基础检查与会话初始化（不生成序列，不触发播放）
   const status = document.getElementById('statusMsg');
 
-  const userInfo = JSON.parse(localStorage.getItem('userInfo') || '{}');
+  const userInfo = JSON.parse(sessionStore.getItem('userInfo') || '{}');
+  if (window.dinProject && !window.dinProject.validUser(userInfo)) {
+    location.href = window.dinProject.pageURL('jc.html');
+    return;
+  }
   if (!userInfo || !userInfo.stimLang || !Array.isArray(userInfo.testConditions) || userInfo.testConditions.length === 0) {
     if (status) status.textContent = t('missingInfo');
-    location.href = 'info.html?v=idin-20261208-condition-guide-2';
+    location.href = window.dinProject ? window.dinProject.pageURL('jc.html') : 'info.html?v=idin-20261209-jc-1';
     return;
   }
 
@@ -624,7 +630,7 @@ function showConditionIntro() {
   if (nextBtn) nextBtn.style.display = 'none';
 
   // 持久化当前 session（以便刷新后仍能回到该状态）
-  localStorage.setItem('din_session', JSON.stringify(session));
+  sessionStore.setItem('din_session', JSON.stringify(session));
   window.dinTutorial?.offer();
 }
 
@@ -643,8 +649,8 @@ window.recordDinGuidance = action => {
   const condition = session.conditionOrder[session.currentCondIdx];
   if (!COND_DEFS[condition]) return;
   session.guidance ||= {};
-  session.guidance[condition] = { version: 'idin-20261208-condition-guide-2', action, at: new Date().toISOString() };
-  localStorage.setItem('din_session', JSON.stringify(session));
+  session.guidance[condition] = { version: 'idin-20261209-jc-1', action, at: new Date().toISOString() };
+  sessionStore.setItem('din_session', JSON.stringify(session));
 };
 
 /* ========== KEYPAD HELPERS ========== */
@@ -691,7 +697,11 @@ async function startTrialPlay() {
     setPlayButtonEnabled(true);
     return;
   }
-  const userInfo = JSON.parse(localStorage.getItem('userInfo') || '{}');
+  const userInfo = JSON.parse(sessionStore.getItem('userInfo') || '{}');
+  if (window.dinProject && !window.dinProject.validUser(userInfo)) {
+    location.href = window.dinProject.pageURL('jc.html');
+    return;
+  }
   if (!userInfo || !userInfo.stimLang) {
     window.dinUI.playbackActive = false;
     window.dinUI.awaitingResponse = false;
@@ -699,7 +709,7 @@ async function startTrialPlay() {
     disableKeypad(true);
     setTestStage('error');
     setStatusMessage('missingInfo', 'warning');
-    location.href = 'index.html?v=idin-20261208-condition-guide-2';
+    location.href = window.dinProject ? window.dinProject.pageURL('jc.html') : 'index.html?v=idin-20261209-jc-1';
     return;
   }
 
@@ -754,7 +764,7 @@ async function startTrialPlay() {
     if (!session.presentedSNRs[cond]) session.presentedSNRs[cond] = [];
     if (!session.effectiveSNRs[cond]) session.effectiveSNRs[cond] = [];
   }
-  localStorage.setItem('din_session', JSON.stringify(session));
+  sessionStore.setItem('din_session', JSON.stringify(session));
 
   const currCond = session.conditionOrder[session.currentCondIdx];
   const condDef = COND_DEFS[currCond];
@@ -793,7 +803,7 @@ async function startTrialPlay() {
   } else {
     if (!session.formalSequences[currCond]) {
       session.formalSequences[currCond] = generateBalancedSequencesForK(N_FORMAL, kDigits);
-      localStorage.setItem('din_session', JSON.stringify(session));
+      sessionStore.setItem('din_session', JSON.stringify(session));
     }
     const fIdx = session.formalIdx[currCond] || 0;
     digits = session.formalSequences[currCond][fIdx].slice();
@@ -804,7 +814,7 @@ async function startTrialPlay() {
   updateProgressUI();
   session.currentDigits = digits;
   session.currentPresentedSNR = targetSNR;
-  localStorage.setItem('din_session', JSON.stringify(session));
+  sessionStore.setItem('din_session', JSON.stringify(session));
 
   // === 播放前：锁定输入（虚拟键盘禁用 + 实体键盘屏蔽），禁用 Play 避免重复点击
   setInputLock(true);
@@ -872,7 +882,7 @@ async function submitInput() {
   const correct = (input === expectedResponse);
 
   const trialRec = {
-    uiVersion: 'idin-20261208-condition-guide-2',
+    uiVersion: 'idin-20261209-jc-1',
     participantId: (session.userInfo && session.userInfo.pid) || '',
     language: (session.userInfo && session.userInfo.stimLang) || '',
     condition: currCond,
@@ -891,7 +901,7 @@ async function submitInput() {
 
   session.trials.push(trialRec);
   if (inputEl) updateBoxesFromString('');
-  localStorage.setItem('din_session', JSON.stringify(session));
+  sessionStore.setItem('din_session', JSON.stringify(session));
 
   if (!inPractice && trialRec.effectiveSNR != null) {
     session.presentedSNRs[currCond] = session.presentedSNRs[currCond] || [];
@@ -912,7 +922,7 @@ async function submitInput() {
 
     session.practiceIdx[currCond] = (session.practiceIdx[currCond] || 0) + 1;
     updateProgressUI();
-    localStorage.setItem('din_session', JSON.stringify(session));
+    sessionStore.setItem('din_session', JSON.stringify(session));
 
     if (session.practiceIdx[currCond] >= N_PRACTICE) {
       session.phase[currCond] = 'formal';
@@ -920,7 +930,7 @@ async function submitInput() {
       session.currentPresentedSNR = START_SNR;
       session._lastEffectiveSNR = null;
       updateProgressUI();
-      localStorage.setItem('din_session', JSON.stringify(session));
+      sessionStore.setItem('din_session', JSON.stringify(session));
       await startAfterMessage('practiceComplete', 2000, 'success');
       return;
     } else {
@@ -936,22 +946,22 @@ async function submitInput() {
 
   session.formalIdx[currCond] = (session.formalIdx[currCond] || 0) + 1;
   updateProgressUI();
-  localStorage.setItem('din_session', JSON.stringify(session));
+  sessionStore.setItem('din_session', JSON.stringify(session));
 
   if (session.formalIdx[currCond] >= N_FORMAL) {
     session.currentCondIdx++;
     if (session.currentCondIdx >= session.conditionOrder.length) {
-      localStorage.setItem('din_session', JSON.stringify(session));
+      sessionStore.setItem('din_session', JSON.stringify(session));
       setStatusMessage('allComplete', 'success');
       await sleep(1200);
-      location.href = 'results.html?v=idin-20261208-condition-guide-2';
+      location.href = window.dinProject ? window.dinProject.pageURL('results.html') : 'results.html?v=idin-20261209-jc-1';
       return;
     } else {
       const nextCond = session.conditionOrder[session.currentCondIdx];
       session.phase[nextCond] = 'practice';
       session.practiceIdx[nextCond] = session.practiceIdx[nextCond] || 0;
       session.formalIdx[nextCond] = session.formalIdx[nextCond] || 0;
-      localStorage.setItem('din_session', JSON.stringify(session));
+      sessionStore.setItem('din_session', JSON.stringify(session));
       updateProgressUI();
       // A new rule must be acknowledged before another condition starts playing.
       showConditionIntro();
@@ -966,14 +976,14 @@ async function submitInput() {
 /* ========== NAV / RESULTS ========== */
 function proceedToNextCondition() {
   session.currentCondIdx++;
-  if (session.currentCondIdx >= session.conditionOrder.length) location.href = 'results.html?v=idin-20261208-condition-guide-2';
+  if (session.currentCondIdx >= session.conditionOrder.length) location.href = window.dinProject ? window.dinProject.pageURL('results.html') : 'results.html?v=idin-20261209-jc-1';
   else startTrialPlay();
 }
 
 function mean(arr) { if (!arr || arr.length === 0) return null; return arr.reduce((a,b)=>a+b,0)/arr.length; }
 
 function finalizeAndGetResults() {
-  const s = JSON.parse(localStorage.getItem('din_session') || JSON.stringify(session));
+  const s = JSON.parse(sessionStore.getItem('din_session') || JSON.stringify(session));
   const summary = {};
   const condResults = {};
   const conds = s.conditionOrder || Object.keys(COND_DEFS);

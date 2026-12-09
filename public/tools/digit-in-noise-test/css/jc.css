@@ -1,0 +1,29 @@
+html[data-project="jc"] .container { border-radius: 0 !important; }
+html[data-project="jc"] [hidden] { display: none !important; }
+html[data-project="jc"] .lang-switch,
+html[data-project="jc"] #condWrap,
+html[data-project="jc"] #diffWrap,
+html[data-project="jc"] #downloadJson,
+html[data-project="jc"] #downloadCsv { display: none !important; }
+.jc-entry { max-width: 600px; padding: 24px; }
+.jc-entry h1 { font-size: 28px; }
+.jc-entry form { display: grid; gap: 12px; }
+.jc-entry input[type="text"] { box-sizing: border-box; width: 100%; min-width: 0; min-height: 60px; font-size: 24px; border: 1px solid #73877b; padding: 12px; }
+.jc-birth { border: 0; padding: 0; margin: 12px 0 0; min-width: 0; }
+.jc-birth legend { padding: 0; margin-bottom: 8px; }
+.jc-date-fields { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 12px; }
+.jc-date-fields label { display: grid; gap: 6px; }
+.jc-entry button { font-size: 22px; width: 100%; min-height: 60px; }
+.jc-entry button:disabled { opacity: 1; color: #56615c; background: #e9eeeb !important; cursor: not-allowed; }
+.jc-entry #jcStatus { min-height: 30px; margin: 0; font-size: 18px; }
+.jc-entry [data-tone="warning"] { color: #854208; }
+.jc-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.jc-check { display: flex; align-items: flex-start; gap: 12px; margin: 24px 0; }
+.jc-check input { width: 28px; height: 28px; flex-shrink: 0; }
+.jc-staff { display: flex; flex-wrap: wrap; gap: 12px 24px; border-top: 1px solid #b9c6bf; margin-top: 32px; padding-top: 16px; font-size: 18px; }
+.jc-staff a { min-height: 48px; display: inline-flex; align-items: center; }
+.jc-entry a, .jc-entry a:visited { color: #175950; }
+#jcResume { margin-top: 16px; }
+.jc-project-entry { border-top: 1px solid #b9c6bf; margin-top: 24px; padding-top: 24px; text-align: center; }
+.jc-project-entry a { display: inline-flex; align-items: center; justify-content: center; min-height: 56px; padding: 12px 20px; }
+@media (max-width: 560px) { .jc-date-fields { gap: 8px; } .jc-entry input[type="text"] { padding: 10px; } }

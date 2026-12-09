@@ -4,8 +4,14 @@ import vm from 'node:vm';
 
 // Exercise the real state machine with a silent audio adapter and in-memory storage.
 // Nothing is sent to a server, and the stimulus renderer itself is not altered.
-async function runCondition(condition) {
+async function runCondition(condition, project = false) {
   const storage = new Map();
+  if (project) {
+    storage.set('userInfo', '{"pid":"RESEARCH-UNCHANGED"}');
+    storage.set('din_session', '{"sessionId":"RESEARCH-UNCHANGED"}');
+    storage.set('fixedNoiseGain', '0.2');
+  }
+  const originalStorage = new Map(storage);
   const elements = new Map();
   const getElement = id => {
     if (!elements.has(id)) elements.set(id, {
@@ -15,29 +21,32 @@ async function runCondition(condition) {
     return elements.get(id);
   };
   const context = vm.createContext({
-    console, Date, Math, Promise, setTimeout, clearTimeout,
+    console, Date, Math, Promise, setTimeout, clearTimeout, URLSearchParams, Intl,
     localStorage: {
       getItem: key => storage.get(key) || null,
       setItem: (key, value) => storage.set(key, String(value))
     },
-    location: { href: '' },
+    location: { href: '', search: project ? '?project=jc' : '' },
     document: {
+      documentElement: { dataset: {} },
       getElementById: getElement,
       querySelectorAll: () => [],
       addEventListener() {}
     },
     t: key => key,
     AudioContext: class {},
-    testCondition: condition
+    testCondition: condition,
+    testProject: project
   });
   context.window = context;
+  if (project) vm.runInContext(fs.readFileSync('public/tools/digit-in-noise-test/js/jc-project.js', 'utf8'), context);
   vm.runInContext(fs.readFileSync('public/tools/digit-in-noise-test/js/app.js', 'utf8'), context);
-  return vm.runInContext(`(async () => {
+  const result = await vm.runInContext(`(async () => {
     let answer = '';
     let playbackCount = 0;
     sleep = async () => {};
     resumeAudioContextForPlayback = async () => {};
-    loadLanguageAudio = async () => { langBuffers.mandarin = {}; };
+    loadLanguageAudio = async language => { langBuffers[language] = {}; };
     renderMixedBufferAndPlay = async (_digits, snr) => {
       playbackCount++;
       session.playbackEndedAt = Date.now();
@@ -46,8 +55,11 @@ async function runCondition(condition) {
     getCurrentInput = () => answer;
     updateBoxesFromString = value => { answer = value; };
     setInputBoxes = () => {};
-    localStorage.setItem('userInfo', JSON.stringify({
-      pid: 'LOCAL-PROTOCOL-CHECK', stimLang: 'mandarin',
+    sessionStore.setItem('userInfo', JSON.stringify({
+      pid: 'LOCAL-PROTOCOL-CHECK', stimLang: testProject ? 'cantonese' : 'mandarin',
+      ...(testProject ? { projectId: 'jc-hearing-care', dateOfBirth: '1950-02-28',
+        projectProtocolVersion: window.dinProject.version,
+        calibration: { fixedNoiseGain: 1, protocolVersion: window.dinProject.version } } : {}),
       testConditions: Array.isArray(testCondition) ? testCondition : [testCondition]
     }));
     let guidanceOpen = false;
@@ -91,34 +103,46 @@ async function runCondition(condition) {
     }
     }
     return JSON.parse(JSON.stringify({
-      trials: session.trials, offered,
+      trials: session.trials, offered, userInfo: session.userInfo, fixedNoiseGain,
       playbackCount, destination: location.href, result: finalizeAndGetResults()
     }));
   })()`, context);
+  for (const [key, value] of originalStorage) assert.equal(storage.get(key), value, 'JC must not alter research storage: ' + key);
+  return result;
 }
 
 (async () => {
   for (const condition of ['2f', '2b', '3f', '3b', '5f']) {
     const result = await runCondition(condition);
-    assert.equal(result.destination, 'results.html?v=idin-20261208-condition-guide-2');
+    assert.equal(result.destination, 'results.html?v=idin-20261209-jc-1');
     const formal = result.trials.filter(trial => !trial.practice);
     assert.equal(formal.length, 24);
     assert.equal(result.trials.filter(trial => trial.practice).length, 4);
     assert.equal(result.playbackCount, 28);
     assert.deepEqual(Array.from(formal, trial => trial.presentedSNR), Array.from({ length: 24 }, (_, i) => i % 2 ? -2 : 0));
     assert.equal(result.result.condResults[condition].SRT, -1);
-    assert.ok(formal.every(trial => trial.uiVersion === 'idin-20261208-condition-guide-2'));
+    assert.ok(formal.every(trial => trial.uiVersion === 'idin-20261209-jc-1'));
     assert.equal(formal.filter(trial => trial.correct).length, 12);
     console.log('PASS', condition, 'practice retry, response validation, 24 trials, SNR steps, SRT, UI version');
   }
   const order = ['3b', '5f', '2b', '3f', '2f'];
   const multiple = await runCondition(order);
   assert.deepEqual(Array.from(multiple.offered), order);
-  assert.equal(multiple.destination, 'results.html?v=idin-20261208-condition-guide-2');
+  assert.equal(multiple.destination, 'results.html?v=idin-20261209-jc-1');
   assert.equal(multiple.playbackCount, 28 * order.length);
   for (const condition of order) {
     assert.equal(multiple.result.condResults[condition].SRT, -1);
     assert.equal(multiple.result.condResults[condition].nFormalTrials, 24);
   }
   console.log('PASS mixed condition order, guidance gate, no tutorial trial records, unchanged per-condition SRT');
+  const jc = await runCondition(['3f', '3b'], true);
+  assert.deepEqual(Array.from(jc.offered), ['3f', '3b']);
+  assert.equal(jc.destination, 'results.html?v=idin-20261209-jc-1&project=jc');
+  assert.equal(jc.fixedNoiseGain, 1);
+  assert.equal(jc.userInfo.dateOfBirth, '1950-02-28');
+  assert.equal(jc.trials.filter(trial => !trial.practice).length, 48);
+  assert.ok(jc.trials.every(trial => trial.language === 'cantonese'));
+  assert.equal(jc.result.condResults['3f'].SRT, -1);
+  assert.equal(jc.result.condResults['3b'].SRT, -1);
+  console.log('PASS JC full protocol: Cantonese 3f then 3b, 48 formal trials, unity gain, DOB and isolated storage');
 })().catch(error => { console.error(error); process.exitCode = 1; });
