@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <title data-i18n="resultsTitle2">Results</title>
-  <link rel="stylesheet" href="css/jc.css?v=idin-20261209-jc-fresh-1">
+  <link rel="stylesheet" href="css/jc.css?v=idin-20261209-srt-summary-1">
   <script src="js/jc-project.js?v=idin-20261209-jc-fresh-1"></script>
   <link rel="stylesheet" href="css/styles.css?v=idin-20260907-guide-1" />
   <link rel="stylesheet" href="css/participant.css?v=idin-20260907-guide-1">
@@ -24,6 +24,24 @@
 
   <main class="container stack" style="max-width: 960px;">
     <h1 id="pageTitle" class="large-title" data-i18n="resultsTitle2">Results</h1>
+    <section id="jcSrtSummary" class="jc-srt-summary" hidden aria-labelledby="jcSrtTitle">
+      <h2 id="jcSrtTitle">測試結果</h2>
+      <p class="jc-result-id">參加者 ID：<span id="jcResultId"></span></p>
+      <dl class="jc-srt-values">
+        <div>
+          <dt>順序 SRT <span>3-digit forward</span></dt>
+          <dd><strong id="jcSrtForward">—</strong><span class="jc-result-unit">dB SNR</span></dd>
+        </div>
+        <div>
+          <dt>倒序 SRT <span>3-digit backward</span></dt>
+          <dd><strong id="jcSrtBackward">—</strong><span class="jc-result-unit">dB SNR</span></dd>
+        </div>
+        <div>
+          <dt>SRT difference <span>倒序 − 順序</span></dt>
+          <dd><strong id="jcSrtDifference">—</strong><span class="jc-result-unit">dB</span></dd>
+        </div>
+      </dl>
+    </section>
     <section id="jcCompletion" hidden aria-labelledby="jcCompletionTitle">
       <h2 id="jcCompletionTitle">請確認兩項測試的完成方式</h2>
       <p>每項請勾選一項，再按「上傳結果」。</p>
@@ -94,7 +112,7 @@
 
   <script src="js/i18n.js?v=idin-20261209-jc-1"></script>
   <script src="js/app.js?v=idin-20261209-jc-1"></script>
-  <script src="js/jc-results.js?v=idin-20261209-jc-results-1"></script>
+  <script src="js/jc-results.js?v=idin-20261209-srt-summary-1"></script>
   <script>
     // —— 同域 API 辅助：不依赖 API_BASE，一律发到 /api/... ——
     function apiUrl(path) {

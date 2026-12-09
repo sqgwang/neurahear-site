@@ -5,7 +5,25 @@
   const options = { Independent: 'independent', Assisted: 'staff_assisted' };
   const valid = record => conditions.every(cond => Object.values(options).includes(record?.payload?.meta?.completionMode?.[cond]));
   const canUpload = record => valid(record) || (record?.attemptCount > 0 && !record.payload.meta?.completionMode);
+  const formatSrt = (value, signed = false) => {
+    if (!Number.isFinite(value)) return '—';
+    const formatted = value.toFixed(2);
+    if (formatted === '-0.00') return '0.00';
+    return signed && value > 0 && formatted !== '0.00' ? '+' + formatted : formatted;
+  };
+  const renderSrt = payload => {
+    const section = el('jcSrtSummary');
+    if (!section) return;
+    const conditions = Array.isArray(payload.perCondition) ? payload.perCondition : [];
+    el('jcResultId').textContent = payload.participantId || payload.userInfo?.pid || '—';
+    el('jcSrtForward').textContent = formatSrt(conditions.find(row => row?.condition === '3f')?.SRT);
+    el('jcSrtBackward').textContent = formatSrt(conditions.find(row => row?.condition === '3b')?.SRT);
+    // Display the persisted/uploaded difference, not an independently recalculated value.
+    el('jcSrtDifference').textContent = formatSrt(payload.diffs?.SRT3b_3, true);
+    section.hidden = false;
+  };
   const render = record => {
+    renderSrt(record.payload);
     el('jcCompletion').hidden = false;
     const locked = record.status === 'saved' || record.attemptCount > 0;
     for (const cond of conditions) {

@@ -135,7 +135,8 @@ ready.context.dinStorage.setItem('din_session', JSON.stringify(session));
 ready.context.dinStorage.setItem('din_calibration', JSON.stringify({ confirmedAt: 'CHANGED-LATER' }));
 ready.context.t = key => key;
 ready.context.navigator = { userAgent: 'LOCAL-QA' };
-ready.context.finalizeAndGetResults = () => ({ summary: {}, condResults: {}, trials: session.trials });
+ready.context.finalizeAndGetResults = () => ({ summary: { SRT3b_3: 2.25 },
+  condResults: { '3f': { SRT: -9.75 }, '3b': { SRT: -7.5 } }, trials: session.trials });
 ready.context.addEventListener = () => {};
 const results = fs.readFileSync(root + 'results.html', 'utf8');
 ready.run('js/jc-results.js');
@@ -149,6 +150,11 @@ let sent;
 ready.context.fetch = async (_url, options) => { sent = JSON.parse(options.body); throw new Error('offline'); };
 await vm.runInContext('uploadRecord(ensureUploadRecord(null, collectResults().payload))', ready.context);
 assert.equal(sent, undefined, 'JC results must not upload without completion modes');
+assert.equal(ready.node('jcSrtSummary').hidden, false, 'results are visible before upload');
+assert.equal(ready.node('jcResultId').textContent, 'JC-001');
+assert.equal(ready.node('jcSrtForward').textContent, '-9.75');
+assert.equal(ready.node('jcSrtBackward').textContent, '-7.50');
+assert.equal(ready.node('jcSrtDifference').textContent, '+2.25');
 assert.equal(ready.node('returnHome').disabled, true);
 vm.runInContext('jcResults.init(() => currentUploadRecord, writeUploadRecord, renderUploadState)', ready.context);
 function select(id) { ready.node(id).checked = true; ready.node(id).handlers.change(); }
@@ -172,6 +178,7 @@ assert.deepEqual(sent.meta.completionMode, { '3f': 'independent', '3b': 'staff_a
 assert.ok(sent.meta.completionModeConfirmedAt);
 assert.equal(ready.node('jc3fIndependent').disabled, true, 'freeze metadata after upload attempt for idempotent retry');
 assert.equal(ready.context.dinProject.read('idin_result_upload_v1:jc-local-result').status, 'failed');
+assert.equal(ready.node('jcSrtDifference').textContent, '+2.25', 'failed upload must not hide results');
 vm.runInContext('currentUploadRecord.status = "uploading"; writeUploadRecord(currentUploadRecord); ensureUploadRecord(null, collectResults().payload)', ready.context);
 assert.equal(ready.context.dinProject.read('idin_result_upload_v1:jc-local-result').status, 'failed', 'refresh after interrupted upload permits retry');
 const firstSent = sent;
@@ -181,6 +188,9 @@ assert.deepEqual(sent.meta.completionMode, firstSent.meta.completionMode);
 assert.equal(sent.meta.upload.uploadClientId, firstSent.meta.upload.uploadClientId);
 assert.equal(sent.meta.completionModeConfirmedAt, firstSent.meta.completionModeConfirmedAt);
 assert.equal(ready.context.dinProject.read('idin_result_upload_v1:jc-local-result').status, 'saved');
+assert.equal(ready.node('jcSrtForward').textContent, sent.perCondition.find(row => row.condition === '3f').SRT.toFixed(2));
+assert.equal(ready.node('jcSrtBackward').textContent, sent.perCondition.find(row => row.condition === '3b').SRT.toFixed(2));
+assert.equal(ready.node('jcSrtDifference').textContent, '+' + sent.diffs.SRT3b_3.toFixed(2));
 assert.equal(ready.node('returnHome').disabled, false);
 assert.equal(ready.store.has('idin_result_upload_v1:jc-local-result'), false, 'queue must be project scoped');
 ready.run('js/jc-entry.js');
@@ -188,6 +198,26 @@ fill(ready, ['1960', '1', '1']);
 assert.equal(ready.context.dinProject.read('userInfo').dateOfBirth, '1960-01-01');
 assert.equal(ready.context.dinProject.read('din_session'), null);
 assert.equal(ready.context.dinProject.read('idin_result_upload_v1:jc-local-result').status, 'saved', 'starting next participant preserves saved queue');
+
+const display = harness(); display.run('js/jc-results.js');
+for (const [forward, backward, difference, expected] of [
+  [-9.75, -7.5, 2.25, ['-9.75','-7.50','+2.25']],
+  [-7.5, -9.75, -2.25, ['-7.50','-9.75','-2.25']],
+  [0, -0, 0, ['0.00','0.00','0.00']],
+  [null, undefined, null, ['—','—','—']],
+  [NaN, Infinity, -Infinity, ['—','—','—']],
+  [-9, -7, 1.23, ['-9.00','-7.00','+1.23']]
+]) {
+  const record = { status:'pending', attemptCount:0, payload:{ participantId:'LOCAL',meta:{},
+    perCondition:[null,{condition:'3b',SRT:backward},{condition:'3f',SRT:forward}], diffs:{SRT3b_3:difference} } };
+  const original = JSON.stringify(record);
+  display.context.jcResults.render(record);
+  assert.deepEqual(['jcSrtForward','jcSrtBackward','jcSrtDifference'].map(id=>display.node(id).textContent),expected);
+  assert.equal(JSON.stringify(record),original,'result display must not alter persisted/uploaded values');
+}
+const researchDisplay = harness(false); researchDisplay.run('js/jc-results.js');
+assert.equal(researchDisplay.context.jcResults,undefined,'research result tables remain unchanged');
+console.log('PASS JC SRT summary before/after upload, backward-minus-forward sign, zero/missing values and persisted-payload isolation');
 
 const staff = harness();
 let finishLoading;
