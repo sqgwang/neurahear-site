@@ -6,18 +6,23 @@
   const unfinished = () => {
     const saved = project.read('din_session');
     const resultRecord = saved && project.read('idin_result_upload_v1:' + saved.sessionId);
-    return (saved || project.read('userInfo')) && (!project.complete(saved) || resultRecord?.status !== 'saved');
+    return !!(storage.getItem('din_session') || storage.getItem('userInfo')) && (!project.complete(saved) || resultRecord?.status !== 'saved');
   };
-  const saved = project.read('din_session');
-  const pending = unfinished();
-  const prepared = project.calibration();
-  el('jcNext').disabled = !prepared;
-  if (!prepared) message('請先由工作人員完成設備聲音檢查。');
-  if (pending) {
-    el('jcResume').hidden = false;
-    el('jcResume').textContent = project.complete(saved) ? '儲存上次測試結果' : '繼續上次測試';
-  }
+  const refresh = () => {
+    const pending = unfinished();
+    const prepared = project.calibration();
+    el('jcNext').disabled = !prepared || pending;
+    el('jcResume').hidden = !pending;
+    el('jcResume').textContent = project.complete(project.read('din_session')) ? '儲存上次測試結果' : '繼續上次測試';
+    message(pending ? '有上次測試尚未完成或上傳。請繼續測試，或由工作人員在下方暫存後開始新測試。'
+      : !prepared ? '請先由工作人員完成設備聲音檢查。' : '');
+  };
+  window.jcEntry = { unfinished, refresh };
+  refresh();
   el('jcResume').addEventListener('click', () => {
+    if (!project.validUser(project.read('userInfo'))) {
+      message('上次測試資料不完整，請由工作人員先暫存並下載備份，再開始新測試。'); return;
+    }
     location.href = project.pageURL(project.complete(project.read('din_session')) ? 'results.html' : 'test.html');
   });
   el('jcForm').addEventListener('submit', event => {

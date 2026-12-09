@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import { webcrypto } from 'node:crypto';
 
 const root = 'public/tools/digit-in-noise-test/';
 function harness(active = true) {
@@ -10,14 +11,15 @@ function harness(active = true) {
     if (!nodes.has(id)) nodes.set(id, {
       value: '', checked: false, disabled: false, hidden: false, textContent: '', dataset: {}, style: {},
       handlers: {}, addEventListener(type, callback) { this.handlers[type] = callback; }, focus() {},
-      setAttribute(key, value) { this[key] = value; }, removeAttribute(key) { delete this[key]; }
+      setAttribute(key, value) { this[key] = value; }, removeAttribute(key) { delete this[key]; },
+      children: [], append(...items) { this.children.push(...items); }, replaceChildren(...items) { this.children = items; }
     });
     return nodes.get(id);
   };
   const context = vm.createContext({
-    Date, Intl, URLSearchParams, console: { log() {}, warn() {}, error() {} }, setTimeout, clearTimeout,
+    Date, Intl, URLSearchParams, crypto: webcrypto, console: { log() {}, warn() {}, error() {} }, setTimeout, clearTimeout,
     location: { search: active ? '?project=jc' : '', href: '' },
-    document: { documentElement: { dataset: {} }, getElementById: node, addEventListener() {} },
+    document: { documentElement: { dataset: {} }, getElementById: node, addEventListener() {}, createElement: tag => node(tag + nodes.size) },
     localStorage: { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)), removeItem: k => store.delete(k) },
     addEventListener() {}
   });
@@ -70,6 +72,7 @@ assert.equal(ready.context.dinProject.validUser({ ...user, testConditions: ['3b'
 for (const complete of [false, true]) {
   const pending = harness(); prepare(pending);
   const old = { sessionId: 'pending-test', formalIdx: complete ? { '3f': 24, '3b': 24 } : { '3f': 2 }, trials: [] };
+  pending.context.dinStorage.setItem('userInfo', JSON.stringify(user));
   pending.context.dinStorage.setItem('din_session', JSON.stringify(old));
   pending.run('js/jc-entry.js'); fill(pending);
   assert.equal(pending.context.location.href, '');
@@ -78,6 +81,67 @@ for (const complete of [false, true]) {
   pending.node('jcResume').handlers.click();
   assert.ok(pending.context.location.href.startsWith(complete ? 'results.html' : 'test.html'));
 }
+
+// Recovery uses durable snapshots, never discards an unfinished or unuploaded session.
+for (const complete of [false, true]) {
+  const recovery = harness();
+  const deviceReceipt = prepare(recovery);
+  const rs = recovery.context.dinStorage;
+  const old = { sessionId: 'parked', formalIdx: complete ? { '3f': 24, '3b': 24 } : { '3f': 5 }, trials: [{response:'123'}] };
+  const queue = { status: 'failed', payload: { meta: { completionMode: { '3f':'independent', '3b':'staff_assisted' } } } };
+  rs.setItem('userInfo', JSON.stringify(user)); rs.setItem('din_session', JSON.stringify(old));
+  rs.setItem('din_calibration', JSON.stringify(deviceReceipt)); rs.setItem('idin_result_upload_v1:parked', JSON.stringify(queue));
+  recovery.run('js/jc-entry.js'); recovery.run('js/jc-recovery.js');
+  assert.equal(recovery.node('jcNext').disabled, true);
+  recovery.node('jcPark').handlers.click();
+  recovery.node('jcParkSave').handlers.click();
+  assert.equal(rs.getItem('session_archives_v1'), null, 'explicit staff acknowledgement required');
+  recovery.node('jcParkAcknowledged').checked = true;
+  recovery.node('jcParkAcknowledged').handlers.change();
+  recovery.node('jcParkSave').handlers.click();
+  const archive = JSON.parse(rs.getItem('session_archives_v1'))[0];
+  assert.deepEqual(JSON.parse(archive.snapshot.din_session), old);
+  assert.equal(archive.snapshot.userInfo, JSON.stringify(user));
+  assert.equal(rs.getItem('din_session'), null);
+  assert.equal(rs.getItem('userInfo'), null);
+  assert.equal(rs.getItem('idin_result_upload_v1:parked'), JSON.stringify(queue));
+  assert.deepEqual(JSON.parse(rs.getItem('device_calibration')), deviceReceipt);
+  assert.equal(recovery.store.get('userInfo'), '{"pid":"RESEARCH"}');
+  assert.equal(recovery.node('jcNext').disabled, false);
+  recovery.run('js/jc-recovery.js');
+  const restore = recovery.node('jcArchives').children[0].children[2];
+  assert.equal(restore.disabled, false, 'archived record is recoverable after refresh');
+  rs.setItem('userInfo', JSON.stringify({...user,pid:'NEW'}));
+  restore.handlers.click();
+  assert.equal(JSON.parse(rs.getItem('userInfo')).pid, 'NEW', 'restore cannot overwrite another unfinished participant');
+  rs.removeItem('userInfo'); restore.handlers.click();
+  assert.equal(rs.getItem('din_session'), JSON.stringify(old));
+  assert.equal(rs.getItem('userInfo'), JSON.stringify(user));
+  assert.equal(rs.getItem('idin_result_upload_v1:parked'), JSON.stringify(queue));
+  assert.ok(JSON.parse(rs.getItem('session_archives_v1'))[0].restoredAt);
+  recovery.node('jcResume').handlers.click();
+  assert.ok(recovery.context.location.href.startsWith(complete ? 'results.html' : 'test.html'));
+}
+for (const failure of ['quota', 'changed']) {
+  const recovery = harness(); prepare(recovery);
+  const rs = recovery.context.dinStorage;
+  rs.setItem('userInfo', JSON.stringify(user));
+  rs.setItem('din_session', '{"sessionId":"protected","trials":[1,2]}');
+  recovery.run('js/jc-entry.js'); recovery.run('js/jc-recovery.js');
+  recovery.node('jcPark').handlers.click(); recovery.node('jcParkAcknowledged').checked = true;
+  if (failure === 'changed') rs.setItem('din_session', '{"sessionId":"protected","trials":[1,2,3]}');
+  else {
+    const set = rs.setItem;
+    rs.setItem = (key, value) => { if (key === 'session_archives_v1') throw new Error('quota'); set(key,value); };
+  }
+  const before = rs.getItem('din_session');
+  recovery.node('jcParkSave').handlers.click();
+  assert.equal(rs.getItem('din_session'), before);
+  assert.equal(rs.getItem('userInfo'), JSON.stringify(user));
+  assert.equal(rs.getItem('session_archives_v1'), null);
+  assert.equal(recovery.node('jcNext').disabled, true);
+}
+console.log('PASS JC recovery: archive, refresh, restore, pending-upload preservation, quota failure and stale-page protection');
 
 // Collect and retry the real upload payload, using a local stub rather than the server.
 const session = { sessionId: 'jc-local-result', userInfo: user, conditionOrder: ['3f', '3b'],
