@@ -17,7 +17,7 @@
   const read = key => {
     try { return JSON.parse(storage.getItem(key) || 'null'); } catch { return null; }
   };
-  const pageURL = name => `${name}?v=${version}&project=jc`;
+  const pageURL = name => `${name}?v=idin-20261209-jc-results-1&project=jc`;
   const today = () => {
     const parts = new Intl.DateTimeFormat('en', {
       timeZone: 'Asia/Hong_Kong', year: 'numeric', month: '2-digit', day: '2-digit'

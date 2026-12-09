@@ -9,7 +9,8 @@ function harness(active = true) {
   const node = id => {
     if (!nodes.has(id)) nodes.set(id, {
       value: '', checked: false, disabled: false, hidden: false, textContent: '', dataset: {}, style: {},
-      handlers: {}, addEventListener(type, callback) { this.handlers[type] = callback; }, focus() {}
+      handlers: {}, addEventListener(type, callback) { this.handlers[type] = callback; }, focus() {},
+      setAttribute(key, value) { this[key] = value; }, removeAttribute(key) { delete this[key]; }
     });
     return nodes.get(id);
   };
@@ -88,6 +89,7 @@ ready.context.navigator = { userAgent: 'LOCAL-QA' };
 ready.context.finalizeAndGetResults = () => ({ summary: {}, condResults: {}, trials: session.trials });
 ready.context.addEventListener = () => {};
 const results = fs.readFileSync(root + 'results.html', 'utf8');
+ready.run('js/jc-results.js');
 for (const script of results.matchAll(/<script>([\s\S]*?)<\/script>/g)) vm.runInContext(script[1], ready.context);
 const payload = vm.runInContext('collectResults().payload', ready.context);
 assert.equal(payload.userInfo.dateOfBirth, '1950-02-28');
@@ -97,11 +99,35 @@ assert.equal(payload.meta.calibration.confirmedAt, calibration.confirmedAt, 'use
 let sent;
 ready.context.fetch = async (_url, options) => { sent = JSON.parse(options.body); throw new Error('offline'); };
 await vm.runInContext('uploadRecord(ensureUploadRecord(null, collectResults().payload))', ready.context);
-assert.equal(sent.userInfo.dateOfBirth, '1950-02-28');
-assert.equal(ready.context.dinProject.read('idin_result_upload_v1:jc-local-result').status, 'failed');
-ready.context.fetch = async () => ({ ok: true, status: 200, text: async () => JSON.stringify({ ok: true, id: 'LOCAL-ONLY' }) });
+assert.equal(sent, undefined, 'JC results must not upload without completion modes');
+assert.equal(ready.node('returnHome').disabled, true);
+vm.runInContext('jcResults.init(() => currentUploadRecord, writeUploadRecord, renderUploadState)', ready.context);
+function select(id) { ready.node(id).checked = true; ready.node(id).handlers.change(); }
+select('jc3fAssisted');
+select('jc3fIndependent');
+assert.equal(ready.node('jc3fAssisted').checked, false, 'choices are mutually exclusive');
 await vm.runInContext('uploadRecord(currentUploadRecord)', ready.context);
+assert.equal(sent, undefined, 'both conditions are required');
+select('jc3bAssisted');
+assert.equal(ready.node('retryUpload').disabled, false);
+vm.runInContext('ensureUploadRecord(null, collectResults().payload)', ready.context);
+assert.equal(ready.context.dinProject.read('idin_result_upload_v1:jc-local-result').payload.meta.completionMode['3b'], 'staff_assisted', 'draft survives refresh');
+await vm.runInContext('uploadRecord(currentUploadRecord)', ready.context);
+assert.equal(sent.userInfo.dateOfBirth, '1950-02-28');
+assert.deepEqual(sent.meta.completionMode, { '3f': 'independent', '3b': 'staff_assisted' });
+assert.ok(sent.meta.completionModeConfirmedAt);
+assert.equal(ready.node('jc3fIndependent').disabled, true, 'freeze metadata after upload attempt for idempotent retry');
+assert.equal(ready.context.dinProject.read('idin_result_upload_v1:jc-local-result').status, 'failed');
+vm.runInContext('currentUploadRecord.status = "uploading"; writeUploadRecord(currentUploadRecord); ensureUploadRecord(null, collectResults().payload)', ready.context);
+assert.equal(ready.context.dinProject.read('idin_result_upload_v1:jc-local-result').status, 'failed', 'refresh after interrupted upload permits retry');
+const firstSent = sent;
+ready.context.fetch = async (_url, options) => { sent = JSON.parse(options.body); return { ok: true, status: 200, text: async () => JSON.stringify({ ok: true, id: 'LOCAL-ONLY' }) }; };
+await vm.runInContext('uploadRecord(currentUploadRecord)', ready.context);
+assert.deepEqual(sent.meta.completionMode, firstSent.meta.completionMode);
+assert.equal(sent.meta.upload.uploadClientId, firstSent.meta.upload.uploadClientId);
+assert.equal(sent.meta.completionModeConfirmedAt, firstSent.meta.completionModeConfirmedAt);
 assert.equal(ready.context.dinProject.read('idin_result_upload_v1:jc-local-result').status, 'saved');
+assert.equal(ready.node('returnHome').disabled, false);
 assert.equal(ready.store.has('idin_result_upload_v1:jc-local-result'), false, 'queue must be project scoped');
 ready.run('js/jc-entry.js');
 fill(ready, ['1960', '1', '1']);
@@ -110,13 +136,24 @@ assert.equal(ready.context.dinProject.read('din_session'), null);
 assert.equal(ready.context.dinProject.read('idin_result_upload_v1:jc-local-result').status, 'saved', 'starting next participant preserves saved queue');
 
 const staff = harness();
-staff.context.loadLanguageAudio = async lang => { assert.equal(lang, 'cantonese'); };
+let finishLoading;
+staff.context.loadLanguageAudio = async (lang, { onProgress }) => {
+  assert.equal(lang, 'cantonese'); onProgress({ loaded: 10, total: 11 });
+  await new Promise(resolve => { finishLoading = resolve; });
+  onProgress({ loaded: 11, total: 11 });
+};
 staff.context.audioContext = { sampleRate: 48000 };
 staff.context.stopNoiseLoop = () => {};
 staff.context.startNoiseLoop = async () => { throw new Error('blocked'); };
 staff.run('js/jc-calibrate.js');
+assert.equal(staff.node('jcPlayNoise').disabled, true);
+assert.equal(staff.node('jcAudioProgress').value, 10);
+assert.match(staff.node('jcAudioStatus').textContent, /噪音/);
+finishLoading();
 await new Promise(resolve => setTimeout(resolve, 0));
 assert.equal(staff.node('jcPlayNoise').disabled, false);
+assert.equal(staff.node('jcAudioProgress').value, 11);
+assert.equal(staff.node('jcAudioLoading')['aria-busy'], 'false');
 await staff.node('jcPlayNoise').handlers.click();
 assert.equal(staff.node('jcStaffConfirm').disabled, true, 'failed playback cannot confirm calibration');
 assert.equal(staff.context.dinProject.calibration(), null);
@@ -130,6 +167,18 @@ assert.equal(staff.context.dinProject.calibration().fixedNoiseGain, 1);
 assert.equal(staff.context.dinProject.calibration().audioContextSampleRate, 48000);
 assert.equal(staff.store.get('fixedNoiseGain'), '0.15');
 
+const loadingFailure = harness();
+loadingFailure.context.loadLanguageAudio = async () => { throw new Error('offline'); };
+loadingFailure.run('js/jc-calibrate.js');
+await new Promise(resolve => setTimeout(resolve, 0));
+assert.equal(loadingFailure.node('jcPlayNoise').disabled, true);
+assert.equal(loadingFailure.node('jcRetryAudio').hidden, false);
+assert.match(loadingFailure.node('jcAudioStatus').textContent, /未能載入/);
+loadingFailure.context.loadLanguageAudio = async (_lang, { onProgress }) => onProgress({ loaded: 11, total: 11 });
+await loadingFailure.node('jcRetryAudio').handlers.click();
+assert.equal(loadingFailure.node('jcPlayNoise').disabled, false);
+assert.equal(loadingFailure.node('jcRetryAudio').hidden, true);
+
 // Expose only test-local hooks for the existing admin IIFE.
 const admin = harness(false);
 let exported;
@@ -142,14 +191,18 @@ const adminSource = fs.readFileSync(root + 'admin.js', 'utf8');
 const marker = '  // ===== Bootstrap =====';
 assert.ok(adminSource.includes(marker));
 vm.runInContext(adminSource.replace(marker, 'window.adminQA = { exportCurrentSummaryCSV, openDetail, setItems: items => { currentItems = items; } };\n' + marker), admin.context);
-admin.context.adminQA.setItems([payload, { userInfo: { pid: 'OLD-RESEARCH' }, trials: [] }]);
+admin.context.adminQA.setItems([sent, { userInfo: { pid: 'OLD-RESEARCH' }, trials: [] }]);
 admin.context.adminQA.exportCurrentSummaryCSV();
 const csv = await exported.text();
 assert.ok(csv.includes('"projectId","dateOfBirth","staffCalibrationConfirmedAt"'));
 assert.ok(csv.includes('"jc-hearing-care","1950-02-28"'));
 assert.ok(csv.includes('OLD-RESEARCH'));
-admin.context.adminQA.openDetail(payload);
+assert.ok(csv.includes('"completionMode3f","completionMode3b"'));
+assert.ok(csv.includes('"independent","staff_assisted"'));
+admin.context.adminQA.openDetail(sent);
 assert.ok(admin.node('dlgMain').innerHTML.includes('1950-02-28'));
 assert.ok(admin.node('dlgMain').innerHTML.includes('jc-hearing-care'));
+assert.ok(admin.node('dlgMain').innerHTML.includes('staff_assisted'));
+assert.match(results, /if \(!window.dinProject && currentUploadRecord.status !== 'saved'\)/, 'research automatic upload remains unchanged');
 console.log('PASS JC entry: DOB validation, calibration gate, fixed protocol, session recovery, isolated queue, matching metadata and upload retry');
 console.log('PASS staff calibration failure/success, next-participant protection and admin DOB/project export');

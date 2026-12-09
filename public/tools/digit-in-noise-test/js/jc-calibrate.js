@@ -5,18 +5,31 @@
   const previous = window.dinProject.calibration();
   if (previous) el('jcCalibrationStatus').textContent = '上次確認：' + new Date(previous.confirmedAt).toLocaleString('zh-HK', { timeZone: 'Asia/Hong_Kong' });
   const load = async () => {
+    loaded = false;
+    el('jcAudioLoading').setAttribute('aria-busy', 'true');
+    el('jcAudioProgress').value = 0;
+    el('jcAudioStatus').textContent = '正在載入粵語聲音（0/11），請稍候…';
+    el('jcPlayNoise').textContent = '聲音載入中…';
     el('jcRetryAudio').hidden = true;
     el('jcPlayNoise').disabled = true;
     try {
       await window.loadLanguageAudio('cantonese', { onProgress: ({ loaded, total }) => {
-        el('jcAudioStatus').textContent = `正在載入粵語聲音（${loaded}/${total}）…`;
+        el('jcAudioProgress').max = total;
+        el('jcAudioProgress').value = loaded;
+        el('jcAudioStatus').textContent = loaded === 10
+          ? '數字聲音已載入（10/11），正在準備噪音，請稍候…'
+          : `正在載入粵語聲音（${loaded}/${total}），請稍候…`;
       } });
       loaded = true;
+      el('jcAudioProgress').value = el('jcAudioProgress').max;
       el('jcAudioStatus').textContent = '聲音已準備好。請播放噪音並調整平板音量。';
       el('jcPlayNoise').disabled = false;
     } catch {
       el('jcAudioStatus').textContent = '未能載入聲音，請檢查網絡後重試。';
       el('jcRetryAudio').hidden = false;
+    } finally {
+      el('jcAudioLoading').setAttribute('aria-busy', 'false');
+      el('jcPlayNoise').textContent = '播放噪音';
     }
   };
   el('jcRetryAudio').addEventListener('click', load);

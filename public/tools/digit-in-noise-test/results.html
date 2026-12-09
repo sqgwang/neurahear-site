@@ -4,8 +4,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <title data-i18n="resultsTitle2">Results</title>
-  <link rel="stylesheet" href="css/jc.css?v=idin-20261209-jc-1">
-  <script src="js/jc-project.js?v=idin-20261209-jc-1"></script>
+  <link rel="stylesheet" href="css/jc.css?v=idin-20261209-jc-results-1">
+  <script src="js/jc-project.js?v=idin-20261209-jc-results-1"></script>
   <link rel="stylesheet" href="css/styles.css?v=idin-20260907-guide-1" />
   <link rel="stylesheet" href="css/participant.css?v=idin-20260907-guide-1">
 </head>
@@ -24,6 +24,21 @@
 
   <main class="container stack" style="max-width: 960px;">
     <h1 id="pageTitle" class="large-title" data-i18n="resultsTitle2">Results</h1>
+    <section id="jcCompletion" hidden aria-labelledby="jcCompletionTitle">
+      <h2 id="jcCompletionTitle">請確認兩項測試的完成方式</h2>
+      <p>每項請勾選一項，再按「上傳結果」。</p>
+      <fieldset class="jc-completion-group">
+        <legend>順序測試（Forward）</legend>
+        <label><input type="checkbox" id="jc3fIndependent"><span>長者自行完成</span></label>
+        <label><input type="checkbox" id="jc3fAssisted"><span>由工作人員協助完成</span></label>
+      </fieldset>
+      <fieldset class="jc-completion-group">
+        <legend>倒序測試（Backward）</legend>
+        <label><input type="checkbox" id="jc3bIndependent"><span>長者自行完成</span></label>
+        <label><input type="checkbox" id="jc3bAssisted"><span>由工作人員協助完成</span></label>
+      </fieldset>
+      <p id="jcCompletionStatus" role="status" aria-live="polite"></p>
+    </section>
     <section id="uploadPanel" class="result-upload-panel" data-state="pending" aria-live="polite">
       <div>
         <h2 id="uploadTitle" data-i18n="uploadStatusTitle">Server save status</h2>
@@ -79,6 +94,7 @@
 
   <script src="js/i18n.js?v=idin-20261209-jc-1"></script>
   <script src="js/app.js?v=idin-20261209-jc-1"></script>
+  <script src="js/jc-results.js?v=idin-20261209-jc-results-1"></script>
   <script>
     // —— 同域 API 辅助：不依赖 API_BASE，一律发到 /api/... ——
     function apiUrl(path) {
@@ -137,6 +153,10 @@
     function ensureUploadRecord(resultsView, payload) {
       const storageKey = uploadKeyFor(payload);
       const existing = readUploadRecord(storageKey);
+      if (window.dinProject && existing?.status === 'uploading') {
+        existing.status = 'failed';
+        existing.lastError = 'Upload interrupted; retry with the same record.';
+      }
       const now = new Date().toISOString();
       const uploadClientId = existing?.uploadClientId || makeUploadClientId(payload);
 
@@ -148,6 +168,10 @@
 
       const queuedAt = existing?.queuedAt || now;
       const nextPayload = cloneJson(payload);
+      if (window.dinProject && existing?.payload?.meta?.completionMode) {
+        nextPayload.meta.completionMode = cloneJson(existing.payload.meta.completionMode);
+        nextPayload.meta.completionModeConfirmedAt = existing.payload.meta.completionModeConfirmedAt || null;
+      }
       nextPayload.createdAt = existing?.payload?.createdAt || nextPayload.createdAt || now;
       nextPayload.meta = nextPayload.meta || {};
       nextPayload.meta.upload = Object.assign({}, nextPayload.meta.upload || {}, {
@@ -203,6 +227,7 @@
       } else {
         badge.textContent = t('uploadPending', vars);
       }
+      if (window.jcResults) window.jcResults.render(record);
     }
 
     // —— 从 localStorage / finalizeAndGetResults 组 payload ——
@@ -307,11 +332,20 @@
     }
 
     async function uploadRecord(record) {
+      if (window.dinProject && !window.jcResults) return record;
+      if (record?.status === 'uploading' && uploadRecord.inFlight) return record;
+      if (window.jcResults && record?.status !== 'saved' && !window.jcResults.canUpload(record)) {
+        renderUploadState(record);
+        return record;
+      }
       if (!record || record.status === 'saved') {
         renderUploadState(record);
         return record;
       }
 
+      if (window.jcResults && record.payload.meta.completionMode && !record.payload.meta.completionModeConfirmedAt) {
+        record.payload.meta.completionModeConfirmedAt = new Date().toISOString();
+      }
       record.status = 'uploading';
       record.attemptCount = (record.attemptCount || 0) + 1;
       record.lastAttemptAt = new Date().toISOString();
@@ -319,6 +353,7 @@
       writeUploadRecord(record);
       renderUploadState(record);
 
+      uploadRecord.inFlight = true;
       try {
         const response = await upload(decoratePayload(record, 'uploading'));
         record.status = 'saved';
@@ -336,6 +371,8 @@
         writeUploadRecord(record);
         renderUploadState(record);
         return record;
+      } finally {
+        uploadRecord.inFlight = false;
       }
     }
 
@@ -410,13 +447,19 @@
       const { resultsView, payload } = collectResults();
       renderTables(resultsView || {});
       currentUploadRecord = ensureUploadRecord(resultsView, payload);
+      if (window.dinProject && !window.jcResults) {
+        document.getElementById('uploadBadge').textContent = '頁面未能完整載入，結果仍保留在此瀏覽器。請重新整理頁面，勿清除瀏覽器資料。';
+        document.getElementById('returnHome').disabled = true;
+        return;
+      }
+      if (window.jcResults) window.jcResults.init(() => currentUploadRecord, writeUploadRecord, renderUploadState);
       renderUploadState(currentUploadRecord);
 
       document.getElementById('retryUpload').addEventListener('click', async () => {
         await uploadRecord(currentUploadRecord);
       });
 
-      if (currentUploadRecord.status !== 'saved') {
+      if (!window.dinProject && currentUploadRecord.status !== 'saved') {
         await uploadRecord(currentUploadRecord);
       }
 

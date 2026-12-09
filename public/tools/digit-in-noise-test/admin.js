@@ -199,7 +199,8 @@
       'id','createdAt','participantId','gender','age','education','stimLang','conditions',
       'nFormalTrials','expectedFormalTrials','complete','randomized','fixedNoiseGain','calibrationDb',
       'calibrationConfirmed','calibrationPlayCount','calibrationListenSeconds','calibrationAdjustmentCount',
-      'uploadClientId','uploadAttemptCount','SRTs','projectId','dateOfBirth','staffCalibrationConfirmedAt'
+      'uploadClientId','uploadAttemptCount','SRTs','projectId','dateOfBirth','staffCalibrationConfirmedAt',
+      'completionMode3f','completionMode3b','completionModeConfirmedAt'
     ];
     const rows = currentItems.map(rec => {
       const ui = getUserInfo(rec);
@@ -229,7 +230,10 @@
         srtSummary(perC),
         ui.projectId || rec.meta?.projectId || '',
         ui.dateOfBirth || '',
-        rec.meta?.calibration?.method === 'staff_confirmed_device_volume' ? rec.meta.calibration.confirmedAt || '' : ''
+        rec.meta?.calibration?.method === 'staff_confirmed_device_volume' ? rec.meta.calibration.confirmedAt || '' : '',
+        rec.meta?.completionMode?.['3f'] || '',
+        rec.meta?.completionMode?.['3b'] || '',
+        rec.meta?.completionModeConfirmedAt || ''
       ];
     });
     downloadText(`idin_results_summary_${new Date().toISOString().slice(0,10)}.csv`, rowsToCSV([headers].concat(rows)), 'text/csv;charset=utf-8');
@@ -413,6 +417,7 @@
         <div class="small"><b>PID:</b> ${pid} &nbsp; <b>Gender:</b> ${sex} &nbsp; <b>Age:</b> ${age} &nbsp; <b>Edu(yrs):</b> ${edu} &nbsp; <b>StimLang:</b> ${stim}</div>
         <div class="small"><b>Conditions:</b> ${conds}</div>
         ${ui.projectId ? `<div class="small"><b>Project:</b> ${esc(ui.projectId)} &nbsp; <b>Date of birth:</b> ${esc(ui.dateOfBirth || '')}</div>` : ''}
+        ${ui.projectId ? `<div class="small"><b>Forward completion:</b> ${esc(doc.meta?.completionMode?.['3f'] || 'Not recorded')} &nbsp; <b>Backward completion:</b> ${esc(doc.meta?.completionMode?.['3b'] || 'Not recorded')}</div>` : ''}
         ${doc.meta?.calibration?.method === 'staff_confirmed_device_volume' ? `<div class="small"><b>Staff device-volume confirmation:</b> ${esc(doc.meta.calibration.confirmedAt || '')}</div>` : ''}
         <div class="small"><b>Calibration:</b> ${esc(calibrationGain == null ? '—' : `${calibrationGain.toFixed(2)}x`)} / ${esc(calibrationDb == null ? '—' : `${calibrationDb} dB`)} &nbsp; <b>Confirmed:</b> ${esc(calibrationConfirmed)} &nbsp; <b>Plays:</b> ${esc(calibrationPlayCount)} &nbsp; <b>Listen(s):</b> ${esc(calibrationListenSeconds)} &nbsp; <b>Adjustments:</b> ${esc(calibrationAdjustmentCount)}</div>
         <div class="small"><b>Upload ID:</b> ${esc(uploadClientId)} &nbsp; <b>Upload attempts:</b> ${esc(uploadAttemptCount)}</div>
