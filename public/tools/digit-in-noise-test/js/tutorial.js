@@ -1,4 +1,4 @@
-/* A silent, independent demonstration: never call the stimulus renderer or submitInput. */
+/* Independent teaching: never call the scored stimulus renderer or submitInput. */
 (() => {
   const dialog = document.getElementById('dinTutorial');
   if (!dialog) return;
@@ -9,31 +9,66 @@
   let feedback = '';
   let review = false;
   let timers = [];
+  let demoGeneration = 0;
+  let demoBusy = false;
   const buttons = Array.from(el('guideKeypad').querySelectorAll('button'));
   const stopDemo = () => {
+    demoGeneration++;
+    demoBusy = false;
+    window.dinTutorialAudio?.stop();
     timers.forEach(clearTimeout); timers = [];
-    [...buttons, ...el('guideHeard').children, ...el('guideExpected').children].forEach(node => node.classList.remove('guide-lit'));
+    [...buttons, ...el('guideHeard').children, ...el('guideExpected').children, ...el('guideAnswer').children].forEach(node => node.classList.remove('guide-lit'));
   };
   const later = (fn, delay) => { timers.push(setTimeout(fn, delay)); };
   const digits = () => [2, 7, 4, 1, 9].slice(0, context.nDigits);
   const expected = () => (context.dir === 'backward' ? digits().reverse() : digits()).join('');
-  const demo = () => {
+  const setDemoBusy = busy => {
+    demoBusy = busy;
+    buttons.forEach(button => { button.disabled = step !== 1 || busy; });
+    el('guideReplay').textContent = t(busy ? 'guideStopAudio' : 'guidePlayAudio');
+  };
+  const demo = async () => {
     stopDemo();
+    if (!dialog.open || step === 2) return;
+    const run = demoGeneration;
+    setDemoBusy(true);
+    if (step === 1) { answer = ''; feedback = ''; renderAnswer(); }
     dialog.dataset.demoPhase = 'heard';
-    el('guideDemoPhase').textContent = t('guideExampleLabel');
-    const flash = (node, button) => {
+    el('guideDemoPhase').textContent = t('guideAudioPreparing');
+    const flash = (node, button, duration = 650) => {
       node?.classList.add('guide-lit'); button?.classList.add('guide-lit');
-      later(() => { node?.classList.remove('guide-lit'); button?.classList.remove('guide-lit'); }, 650);
+      later(() => { node?.classList.remove('guide-lit'); button?.classList.remove('guide-lit'); }, duration);
     };
     const keyFor = digit => buttons.find(button => button.dataset.digit === String(digit));
-    digits().forEach((digit, i) => later(() => flash(el('guideHeard').children[i], keyFor(digit)), 400 + i * 900));
-    const answerStart = 400 + context.nDigits * 900 + 600;
+    try {
+      const finished = await window.dinTutorialAudio.play(digits(), ({ index, digit, duration }) => {
+        if (run !== demoGeneration) return;
+        el('guideDemoPhase').textContent = t('guideExampleLabel');
+        flash(el('guideHeard').children[index], keyFor(digit), Math.max(250, duration * 1000));
+      });
+      if (run !== demoGeneration || !finished) return;
+    } catch {
+      if (run !== demoGeneration) return;
+      stopDemo(); setDemoBusy(false);
+      if (step === 1) renderAnswer();
+      el('guideDemoPhase').textContent = t('guideAudioError');
+      return;
+    }
+    const answerStart = 650;
     later(() => {
       dialog.dataset.demoPhase = 'answer';
       el('guideDemoPhase').textContent = t('guideAnswerLabel');
     }, answerStart);
-    Array.from(expected()).forEach((digit, i) => later(() => flash(el('guideExpected').children[i], keyFor(digit)), answerStart + i * 900));
+    Array.from(expected()).forEach((digit, i) => later(() => {
+      if (step === 1) drawDigits(el('guideAnswer'), expected().slice(0, i + 1), context.nDigits);
+      flash(el(step === 1 ? 'guideAnswer' : 'guideExpected').children[i], keyFor(digit));
+    }, answerStart + i * 900));
     later(() => flash(null, el('guideCheck')), answerStart + context.nDigits * 900);
+    later(() => {
+      setDemoBusy(false);
+      if (step === 1) { answer = ''; renderAnswer(); }
+      el('guideDemoPhase').textContent = t(step === 1 ? 'guideYourTurn' : 'guideDemoFinished');
+    }, answerStart + context.nDigits * 900 + 1000);
   };
   const drawDigits = (target, values, count) => {
     target.replaceChildren();
@@ -47,7 +82,7 @@
   const renderAnswer = () => {
     drawDigits(el('guideAnswer'), answer, context.nDigits);
     el('guideAnswer').setAttribute('aria-label', t('guideYourAnswer', { answer: answer.split('').join(' ') || t('guideEmpty') }));
-    el('guideFeedback').textContent = t(feedback || 'guideTryHint', { answer: expected().split('').join(' '), heard: digits().join(' '), count: context.nDigits });
+    el('guideFeedback').textContent = t(demoBusy ? 'guideWatchFirst' : feedback || 'guideTryHint', { answer: expected().split('').join(' '), heard: digits().join(' '), count: context.nDigits });
     el('guideFeedback').dataset.tone = feedback ? 'warning' : '';
   };
   const render = (focus = true) => {
@@ -64,10 +99,10 @@
     el('guideExample').hidden = step === 2;
     drawDigits(el('guideHeard'), digits(), context.nDigits);
     el('guideHeard').setAttribute('aria-label', t('guideHeard', { digits: digits().join(' ') }));
-    el('guideReplay').hidden = step !== 0;
+    el('guideReplay').hidden = step === 2;
     el('guideKeypad').hidden = step === 2;
-    el('guideDemoPhase').hidden = step !== 0;
-    buttons.forEach(button => { button.disabled = step !== 1; });
+    el('guideDemoPhase').hidden = step === 2;
+    setDemoBusy(false);
     el('guideTry').hidden = step !== 1;
     const showExampleAnswer = step !== 1;
     el('guideResult').hidden = !showExampleAnswer;
@@ -75,7 +110,7 @@
       drawDigits(el('guideExpected'), expected(), context.nDigits);
       el('guideExpected').setAttribute('aria-label', t('guideYourAnswer', { answer: expected().split('').join(' ') }));
     }
-    el('guideNote').textContent = step === 0 ? t('guideSilent') : step === 1 ? t('guideNotScored')
+    el('guideNote').textContent = step === 0 ? t('guideAudioNote') : step === 1 ? t('guideNotScored')
       : t('guideReadyText', { answer: expected().split('').join(' ') });
     el('guidePracticeDetails').hidden = step !== 2 || (review && context.started);
     el('guidePracticeDetails').textContent = t('guidePracticeDetails');
@@ -83,7 +118,10 @@
     el('guideNext').hidden = step === 1;
     el('guideNext').textContent = t(step === 2 ? (review && context.started ? 'guideReturn' : 'guideStart') : 'guideNext');
     if (step === 1) renderAnswer();
-    if (step === 0) demo();
+    if (step < 2) {
+      el('guideDemoPhase').textContent = t('guideAudioPrompt');
+      if (step === 1 || window.dinTutorialAudio?.ready()) demo();
+    }
     if (focus) {
       dialog.scrollTop = 0;
       el('guideTitle').focus({ preventScroll: true });
@@ -133,16 +171,22 @@
     else { step++; render(); }
   });
   el('guideBack').addEventListener('click', () => { step--; render(); });
-  el('guideReplay').addEventListener('click', demo);
+  el('guideReplay').addEventListener('click', () => {
+    if (demoBusy) {
+      stopDemo(); setDemoBusy(false);
+      if (step === 1) { answer = ''; renderAnswer(); }
+      el('guideDemoPhase').textContent = t('guideAudioStopped');
+    } else demo();
+  });
   el('guideKeypad').addEventListener('click', event => {
-    if (!dialog.open || step !== 1) return;
+    if (!dialog.open || step !== 1 || demoBusy) return;
     const button = event.target.closest('button');
     if (button?.dataset.digit != null) input(button.dataset.digit);
     else if (button?.id === 'guideDelete') remove();
     else if (button?.id === 'guideCheck') check();
   });
   dialog.addEventListener('keydown', event => {
-    if (step !== 1 || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (step !== 1 || demoBusy || event.altKey || event.ctrlKey || event.metaKey) return;
     if (/^\d$/.test(event.key)) { event.preventDefault(); input(event.key); }
     else if (['Backspace', 'Delete'].includes(event.key)) { event.preventDefault(); remove(); }
     // Preserve native Enter/Space activation on navigation and keypad buttons.
@@ -150,7 +194,20 @@
   });
   el('reviewTutorial').addEventListener('click', () => open(true));
   document.addEventListener('uiLanguageChanged', () => { if (dialog.open) render(false); });
-  window.addEventListener('pagehide', stopDemo);
+  window.addEventListener('pagehide', () => {
+    stopDemo(); setDemoBusy(false);
+    if (dialog.open) {
+      if (step === 1) { answer = ''; renderAnswer(); }
+      el('guideDemoPhase').textContent = t('guideAudioStopped');
+    }
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && dialog.open && demoBusy) {
+      stopDemo(); setDemoBusy(false);
+      if (step === 1) { answer = ''; renderAnswer(); }
+      el('guideDemoPhase').textContent = t('guideAudioStopped');
+    }
+  });
   window.dinTutorial = {
     isOpen: () => dialog.open,
     offer: () => {

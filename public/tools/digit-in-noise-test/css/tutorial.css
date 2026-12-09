@@ -25,7 +25,7 @@ body:has(.tutorial[open]) { overflow: hidden; }
 .tutorial[data-step="0"] .guide-example { margin: 8px 0; padding: 4px 0 8px; }
 .tutorial[data-step="0"] .guide-digits span { height: 44px; font-size: 28px; }
 .tutorial[data-step="0"] #guideNote { font-size: 16px; margin: 4px 0; }
-.tutorial[data-step="0"] #guideReplay { min-height: 40px; padding: 4px 8px; }
+.tutorial .tutorial-play { min-height: 48px; padding: 8px 16px; width: 100%; font-size: 20px; }
 .tutorial[data-step="0"] .guide-demo-examples { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 8px 0; border-block: 1px solid #b9c6bf; padding: 8px 0; }
 .tutorial[data-step="0"] .guide-example,
 .tutorial[data-step="0"] .guide-result { border: 0; padding: 0; margin: 0; min-width: 0; }
@@ -45,6 +45,18 @@ body:has(.tutorial[open]) { overflow: hidden; }
   .guide-actions { gap: 8px; }
 }
 @media (max-height: 820px) {
+  .tutorial[data-step="1"] { padding: 12px; }
+  .tutorial[data-step="1"] .guide-top { top: -12px; }
+  .tutorial[data-step="1"] h2 { font-size: 24px; margin: 6px 0; }
+  .tutorial[data-step="1"] p { font-size: 18px; line-height: 1.3; margin: 4px 0; }
+  .tutorial[data-step="1"] .guide-example { margin: 8px 0; padding: 0 0 6px; }
+  .tutorial[data-step="1"] .guide-digits span { height: 44px; font-size: 28px; }
+  .tutorial[data-step="1"] #guideFeedback { min-height: 40px; }
+  .tutorial[data-step="1"] .guide-keypad { gap: 6px; }
+  .tutorial[data-step="1"] .guide-keypad button { height: 48px; min-height: 48px; }
+  .tutorial[data-step="1"] #guideNote { display: none; }
+  .tutorial[data-step="1"] .guide-actions { margin-top: 6px; }
+  .tutorial[data-step="1"] .guide-actions button { min-height: 48px; padding: 8px 12px; }
   .tutorial[data-step="0"] { padding: 12px; }
   .tutorial[data-step="0"] .guide-top { top: -12px; }
   .tutorial[data-step="0"] h2 { font-size: 24px; margin: 6px 0; }
@@ -64,12 +76,12 @@ body:has(.tutorial[open]) { overflow: hidden; }
   .tutorial[data-step="1"] { padding: 10px; }
   .tutorial[data-step="1"] .guide-top { top: -10px; }
   .tutorial[data-step="1"] h2 { font-size: 22px; margin: 4px 0; }
-  .tutorial[data-step="1"] p { font-size: 18px; line-height: 1.3; margin: 6px 0; }
+  .tutorial[data-step="1"] p { font-size: 18px; line-height: 1.3; margin: 4px 0; }
   .tutorial[data-step="1"] .guide-example { margin: 8px 0; padding: 0 0 6px; }
   .tutorial[data-step="1"] .guide-digits span { height: 44px; font-size: 28px; }
-  .tutorial[data-step="1"] #guideFeedback { min-height: 48px; }
+  .tutorial[data-step="1"] #guideFeedback { min-height: 40px; }
   .tutorial[data-step="1"] .guide-keypad { gap: 6px; }
   .tutorial[data-step="1"] .guide-keypad button { height: 48px; min-height: 48px; }
   .tutorial[data-step="1"] #guideNote { display: none; }
-  .tutorial[data-step="1"] .guide-actions { margin-top: 8px; }
+  .tutorial[data-step="1"] .guide-actions { margin-top: 6px; }
 }

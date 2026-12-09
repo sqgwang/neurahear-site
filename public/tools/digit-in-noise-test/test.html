@@ -8,7 +8,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <link rel="stylesheet" href="css/styles.css?v=idin-20260907-guide-1" />
   <link rel="stylesheet" href="css/participant.css?v=idin-20260907-guide-1">
-  <link rel="stylesheet" href="css/tutorial.css?v=idin-20261209-keypad-1">
+  <link rel="stylesheet" href="css/tutorial.css?v=idin-20261209-audio-guide-1">
 </head>
 <body>
   <header class="topbar">
@@ -90,6 +90,7 @@
     </div>
     <h2 id="guideTitle" tabindex="-1"></h2>
     <p id="guideText"></p>
+    <button id="guideReplay" class="primary tutorial-play" type="button">Play demonstration</button>
     <div class="guide-demo-examples">
       <div id="guideExample" class="guide-example">
       <p id="guideExampleLabel"></p>
@@ -111,7 +112,6 @@
         <button type="button" data-digit="7">7</button><button type="button" data-digit="8">8</button><button type="button" data-digit="9">9</button>
         <button type="button" id="guideDelete" data-i18n="backspace">Delete</button><button type="button" data-digit="0">0</button><button type="button" id="guideCheck" class="primary" data-i18n="ok">OK</button>
       </div>
-    <button id="guideReplay" class="tutorial-link" type="button" data-i18n="guideReplay">Show again</button>
     <p id="guidePracticeDetails" hidden></p>
     <p id="guideNote"></p>
     <div class="guide-actions">
@@ -120,9 +120,10 @@
     </div>
   </dialog>
 
-  <script src="js/i18n.js?v=idin-20261209-jc-1"></script>
+  <script src="js/i18n.js?v=idin-20261209-audio-guide-1"></script>
   <script src="js/app.js?v=idin-20261209-jc-1"></script>
-  <script src="js/tutorial.js?v=idin-20261209-keypad-1"></script>
+  <script src="js/tutorial-audio.js?v=idin-20261209-audio-guide-1"></script>
+  <script src="js/tutorial.js?v=idin-20261209-audio-guide-1"></script>
   <script>
     document.addEventListener('DOMContentLoaded', async () => {
       const sel = document.getElementById('uiLang');

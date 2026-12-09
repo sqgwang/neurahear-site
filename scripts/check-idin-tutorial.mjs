@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
-// A small DOM adapter runs the actual tutorial without audio or server access.
-function harness(id, language) {
+// Deterministic audio callbacks exercise the UI without a device or server access.
+function harness(id, language, ready = true) {
   const nodes = new Map();
   let now = 0;
   let timerId = 0;
@@ -24,6 +24,9 @@ function harness(id, language) {
   const ctx = { id, nDigits: Number(id[0]), dir: id[1] === 'b' ? 'backward' : 'forward', firstCondition: true, seen: false, started: false };
   const records = [];
   let plays = 0;
+  let sound;
+  let finishSound;
+  const audioCalls = [];
   const environment = {
     document: { getElementById: node, createElement: make, addEventListener() {} },
     addEventListener() {},
@@ -32,6 +35,15 @@ function harness(id, language) {
     localStorage: { getItem: () => language || 'english' },
     t: (key, vars = {}) => key + JSON.stringify(vars),
     dinUI: { stage: 'ready' },
+    dinTutorialAudio: {
+      ready: () => ready,
+      play(digits, onDigit) {
+        audioCalls.push(Array.from(digits));
+        sound = onDigit;
+        return new Promise(resolve => { finishSound = resolve; });
+      },
+      stop() { finishSound?.(false); finishSound = null; sound = null; }
+    },
     getDinGuidanceContext: () => ctx,
     recordDinGuidance: action => { records.push(action); ctx.seen = true; },
     startTrialPlay: () => { plays++; }
@@ -50,7 +62,10 @@ function harness(id, language) {
     }
     now = end;
   };
-  return { node, ctx, records, click, digit, environment, plays: () => plays, keys, advance, timers };
+  const hear = index => sound({ index, digit: [2,7,4,1,9][index], duration: 0.5 });
+  const finishAudio = async () => { finishSound?.(true); finishSound = null; await new Promise(setImmediate); };
+  const finishDemo = async () => { await finishAudio(); advance(10000); };
+  return { node, ctx, records, click, digit, environment, plays: () => plays, keys, advance, timers, hear, finishAudio, finishDemo, audioCalls };
 }
 
 for (const condition of ['2f', '2b', '3f', '3b', '5f']) {
@@ -63,21 +78,24 @@ for (const condition of ['2f', '2b', '3f', '3b', '5f']) {
   assert.ok(h.keys.every(key => key.disabled), 'demonstration keypad cannot accept answers');
   const heard = [2,7,4,1,9].slice(0,h.ctx.nDigits);
   const shown = h.ctx.dir === 'backward' ? heard.slice().reverse() : heard;
-  h.advance(400);
   for (let i = 0; i < heard.length; i++) {
     if (i) h.advance(900);
+    h.hear(i);
     assert.equal(h.keys[heard[i]].classList.values.has('guide-lit'), true);
     assert.equal(node('guideHeard').children[i].classList.values.has('guide-lit'), true);
   }
-  h.advance(1500);
+  assert.deepEqual(h.audioCalls[0], heard, 'backward still plays digits in heard order');
+  await h.finishAudio();
+  h.advance(650);
   assert.equal(node('dinTutorial').dataset.demoPhase, 'answer');
   for (let i = 0; i < shown.length; i++) {
     if (i) h.advance(900);
     assert.equal(h.keys[shown[i]].classList.values.has('guide-lit'), true, 'keyboard must light the required response order');
     assert.equal(node('guideExpected').children[i].classList.values.has('guide-lit'), true);
   }
+  h.advance(2000);
   click('guideReplay');
-  h.advance(400);
+  h.hear(0);
   assert.equal(node('dinTutorial').dataset.demoPhase, 'heard');
   assert.equal(h.keys[2].classList.values.has('guide-lit'), true);
   assert.equal(node('guideResult').hidden, false, 'every condition shows both heard and entered examples');
@@ -89,6 +107,20 @@ for (const condition of ['2f', '2b', '3f', '3b', '5f']) {
   }
   click('guideNext');
   assert.equal(h.timers.size, 0, 'navigation cancels the demonstration timers');
+  assert.ok(h.keys.every(key => key.disabled), 'second step plays and demonstrates before input');
+  digit('0');
+  assert.ok(node('guideAnswer').children.every(child => child.textContent === ''));
+  h.hear(0);
+  assert.equal(h.keys[2].classList.values.has('guide-lit'), true);
+  await h.finishAudio();
+  h.advance(650);
+  for (let i = 0; i < shown.length; i++) {
+    if (i) h.advance(900);
+    assert.equal(node('guideAnswer').children.map(child => child.textContent).join(''), shown.slice(0,i+1).join(''));
+    assert.equal(h.keys[shown[i]].classList.values.has('guide-lit'), true);
+  }
+  h.advance(2000);
+  assert.ok(node('guideAnswer').children.every(child => child.textContent === ''), 'demo clears before participant input');
   assert.ok(h.keys.every(key => !key.disabled));
   node('guideKeypad').handlers.click({ target: { closest: () => ({ id: 'guideCheck', dataset: {} }) } });
   assert.match(node('guideFeedback').textContent, /guideIncomplete/);
@@ -129,6 +161,7 @@ for (const condition of ['2f', '2b', '3f', '3b', '5f']) {
   click('guideNext');
   assert.equal(h.plays(), 1, 'every later condition must include the input exercise');
   assert.equal(node('dinTutorial').dataset.step, '1');
+  await h.finishDemo();
   for (const value of values) digit(String(value));
   node('dinTutorial').handlers.keydown({ key: 'Enter', target: {}, preventDefault() {} });
   click('guideNext');
@@ -140,6 +173,7 @@ for (const condition of ['2f', '2b', '3f', '3b', '5f']) {
   assert.equal(e.dinTutorial.isOpen(), false, 'existing sessions must resume without forced tutorial');
   click('reviewTutorial');
   click('guideNext');
+  await h.finishDemo();
   for (const value of values) digit(String(value));
   node('dinTutorial').handlers.keydown({ key: 'Enter', target: {}, preventDefault() {} });
   assert.equal(node('guidePracticeDetails').hidden, true, 'mid-test review must not promise a new practice block');
@@ -166,6 +200,7 @@ for (const language of ['english', 'mandarin', 'cantonese']) {
   assert.equal(h.node('guidePracticeDetails').hidden, true);
   assert.equal(h.node('guideExample').hidden, false);
   h.click('guideNext');
+  await h.finishDemo();
   assert.match(h.node('guideText').textContent, rule);
   assert.ok(h.node('guideText').textContent.includes(String(h.ctx.nDigits)));
   for (const digit of incorrect) h.digit(String(digit));
@@ -182,7 +217,35 @@ for (const language of ['english', 'mandarin', 'cantonese']) {
   assert.equal(h.node('guidePracticeDetails').hidden, false);
   assert.equal(h.node('guideExample').hidden, true, 'avoid repeating the heard example on the final step');
   assert.match(h.node('guideText').textContent, rule);
-  assert.equal(h.plays(), 0, 'silent tutorial must not start audio before confirmation');
+  assert.equal(h.plays(), 0, 'tutorial must not start scored stimuli before confirmation');
   console.log('PASS complete instructions and corrective feedback:', condition, language);
  }
 }
+
+const blocked = harness('3b', undefined, false);
+blocked.environment.dinTutorial.offer();
+assert.equal(blocked.audioCalls.length, 0, 'blocked autoplay requires an explicit user gesture');
+assert.match(blocked.node('guideDemoPhase').textContent, /guideAudioPrompt/);
+blocked.click('guideReplay');
+assert.equal(blocked.audioCalls.length, 1);
+blocked.click('guideSkip');
+await Promise.resolve();
+blocked.advance(10000);
+assert.equal(blocked.timers.size, 0);
+assert.ok(blocked.keys.every(key => !key.classList.values.has('guide-lit')));
+assert.equal(blocked.plays(), 0);
+console.log('PASS audio gesture fallback and skip cancellation');
+
+const failed = harness('3b');
+failed.environment.dinTutorialAudio.play = async () => { throw new Error('Playback unavailable'); };
+failed.environment.dinTutorial.offer();
+await new Promise(setImmediate);
+assert.match(failed.node('guideDemoPhase').textContent, /guideAudioError/);
+assert.match(failed.node('guideReplay').textContent, /guidePlayAudio/);
+assert.equal(failed.timers.size, 0, 'failed playback must not run a silent answer animation');
+failed.click('guideNext');
+await new Promise(setImmediate);
+assert.ok(failed.keys.every(key => !key.disabled), 'failed audio must not trap the participant');
+assert.match(failed.node('guideDemoPhase').textContent, /guideAudioError/);
+assert.equal(failed.plays(), 0);
+console.log('PASS failed playback has a retry prompt and never runs a silent demonstration');
