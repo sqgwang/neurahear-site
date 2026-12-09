@@ -4,6 +4,11 @@
 (function(){
   const N_FORMAL_PER_CONDITION = 24;
   let currentItems = [];
+  let currentProject = '';
+  let listRequest = 0;
+  let listController;
+  let searchTimer;
+  const PROJECT_FILTER_KEY = 'idin_admin_project_filter';
 
   // ===== Helpers =====
   const $ = sel => document.querySelector(sel);
@@ -60,6 +65,15 @@
 
   function getUserInfo(rec) {
     return rec.userInfo || {};
+  }
+
+  function getProjectId(rec) {
+    return getUserInfo(rec).projectId || rec.meta?.projectId || '';
+  }
+
+  function getProjectLabel(rec) {
+    const id = getProjectId(rec);
+    return id === 'jc-hearing-care' ? 'JC Hearing Care' : id || 'Research / unassigned';
   }
 
   function getStimLang(rec) {
@@ -147,6 +161,7 @@
   }
 
   function applyDashboardFilters(items) {
+    const project = $('#filterProject')?.value || '';
     const lang = $('#filterLang')?.value || '';
     const completion = $('#filterCompletion')?.value || '';
     const randomized = $('#filterRandomized')?.value || '';
@@ -154,6 +169,7 @@
     const minFormal = minFormalRaw === '' ? null : Number(minFormalRaw);
 
     return (items || []).filter(rec => {
+      if (project && getProjectId(rec) !== project) return false;
       if (lang && getStimLang(rec) !== lang) return false;
       if (completion === 'complete' && !isCompleteRecord(rec)) return false;
       if (completion === 'incomplete' && isCompleteRecord(rec)) return false;
@@ -180,7 +196,10 @@
   }
 
   function rowsToCSV(rows) {
-    return rows.map(row => row.map(value => JSON.stringify(value ?? '')).join(',')).join('\n');
+    return rows.map(row => row.map(value => {
+      if (typeof value === 'number' || typeof value === 'boolean') return String(value);
+      return '"' + String(value ?? '').replace(/"/g, '""') + '"';
+    }).join(',')).join('\n');
   }
 
   function downloadText(filename, content, type) {
@@ -228,7 +247,7 @@
         getUploadClientId(rec),
         getUploadAttemptCount(rec),
         srtSummary(perC),
-        ui.projectId || rec.meta?.projectId || '',
+        getProjectId(rec),
         ui.dateOfBirth || '',
         rec.meta?.calibration?.method === 'staff_confirmed_device_volume' ? rec.meta.calibration.confirmedAt || '' : '',
         rec.meta?.completionMode?.['3f'] || '',
@@ -236,7 +255,56 @@
         rec.meta?.completionModeConfirmedAt || ''
       ];
     });
-    downloadText(`idin_results_summary_${new Date().toISOString().slice(0,10)}.csv`, rowsToCSV([headers].concat(rows)), 'text/csv;charset=utf-8');
+    downloadText(exportFilename('summary'), rowsToCSV([headers].concat(rows)), 'text/csv;charset=utf-8');
+  }
+
+  function exportFilename(kind) {
+    const prefix = currentProject === 'jc-hearing-care' ? 'idin_jc_hearing_care' : 'idin_results';
+    return `${prefix}_${kind}_${new Date().toISOString().slice(0,10)}.csv`;
+  }
+
+  function exportCurrentTrialsCSV() {
+    if (!currentItems.length) { alert('No current records to export.'); return; }
+    const trialFields = ['condition','nDigits','practice','trialIndexInCond','digitsPresented',
+      'presentedSNR','effectiveSNR','response','correct','rt_ms','timestamp','responseType','enteredBeforeNotHeard','uiVersion'];
+    const headers = ['recordId','sessionId','projectId','participantId','dateOfBirth','language','completionMode', ...trialFields];
+    const rows = currentItems.flatMap(rec => (Array.isArray(rec.trials) ? rec.trials : []).map(trial => [
+      rec._id || '', rec.sessionId || '', getProjectId(rec), rec.participantId || getUserInfo(rec).pid || '',
+      getUserInfo(rec).dateOfBirth || '', trial.language || getStimLang(rec),
+      rec.meta?.completionMode?.[trial.condition] || '', ...trialFields.map(field => trial[field] ?? '')
+    ]));
+    downloadText(exportFilename('trials'), rowsToCSV([headers, ...rows]), 'text/csv;charset=utf-8');
+  }
+
+  function invalidateList() {
+    listRequest++;
+    listController?.abort();
+    currentItems = [];
+    $('#btnExportSummary').disabled = true;
+    $('#btnExportTrials').disabled = true;
+    $('#list').innerHTML = '';
+    $('#qcSummary').innerHTML = '';
+    $('#count').textContent = 'Loading...';
+  }
+
+  // Read every page; reject observable changes rather than export a partial list.
+  async function fetchMatchingResults(search, signal) {
+    const items = [];
+    const ids = new Set();
+    let total;
+    do {
+      const page = await api(`results?limit=500&offset=${items.length}&search=${encodeURIComponent(search)}`, { signal });
+      if (!Array.isArray(page.items) || !Number.isInteger(page.total) || page.total < 0) throw new Error('Invalid results response.');
+      if (total == null) total = page.total;
+      if (page.total !== total || (items.length < total && !page.items.length)) throw new Error('Records changed while loading. Please reload.');
+      for (const record of page.items) {
+        if (record._id && ids.has(record._id)) throw new Error('Records changed while loading. Please reload.');
+        if (record._id) ids.add(record._id);
+        items.push(record);
+      }
+      if (items.length > total) throw new Error('Records changed while loading. Please reload.');
+    } while (items.length < total);
+    return { items, total };
   }
 
   // ===== Auth =====
@@ -252,11 +320,29 @@
 
   // ===== Results list =====
   async function loadList(){
+    clearTimeout(searchTimer);
+    invalidateList();
+    const request = listRequest;
+    listController = new AbortController();
+    const signal = listController.signal;
     const isAdmin = window.__ME_ROLE === 'admin';
     const q = $('#q').value.trim();
-    const data = await api(`results?limit=500&search=${encodeURIComponent(q)}`);
+    const project = $('#filterProject').value;
+    let data;
+    try {
+      data = await fetchMatchingResults(q || project, signal);
+    } catch (error) {
+      if (request !== listRequest) return;
+      $('#count').textContent = 'Results unavailable';
+      $('#list').innerHTML = `<p class="note">${esc(error.message)}</p>`;
+      return;
+    }
+    if (request !== listRequest) return;
     const filteredItems = applyDashboardFilters(data.items || []);
     currentItems = filteredItems;
+    currentProject = project;
+    $('#btnExportSummary').disabled = !filteredItems.length;
+    $('#btnExportTrials').disabled = !filteredItems.some(rec => rec.trials?.length);
     $('#count').textContent = `${filteredItems.length} shown / ${data.total} records`;
     renderQcSummary(filteredItems, data.total);
 
@@ -282,6 +368,7 @@
       return `<tr>
         <td class="small mono">${esc(created)}</td>
         <td>${esc(pid)}</td>
+        <td class="small">${esc(getProjectLabel(it))}</td>
         <td>${esc(sex)}</td>
         <td>${esc(age)}</td>
         <td>${esc(edu)}</td>
@@ -303,6 +390,7 @@
           <tr>
             <th>Time</th>
             <th>PID</th>
+            <th>Project</th>
             <th>Gender</th>
             <th>Age</th>
             <th>Edu (yrs)</th>
@@ -485,6 +573,10 @@
 
   // ===== Bootstrap =====
   document.addEventListener('DOMContentLoaded', async ()=>{
+    try {
+      const saved = localStorage.getItem(PROJECT_FILTER_KEY);
+      $('#filterProject').value = saved === 'jc-hearing-care' ? saved : '';
+    } catch { /* Filtering still works when browser storage is unavailable. */ }
     if (location.protocol !== 'https:') { const h = document.getElementById('httpsHint'); if (h) h.textContent = 'Tip: use HTTPS so the secure cookie can be saved.'; }
     document.getElementById('loginUser').addEventListener('keydown', e=>{ if (e.key === 'Enter') document.getElementById('btnLogin').click(); });
     document.getElementById('loginPass').addEventListener('keydown', e=>{ if (e.key === 'Enter') document.getElementById('btnLogin').click(); });
@@ -505,11 +597,26 @@
     document.getElementById('btnLogout').addEventListener('click', async ()=>{ await doLogout(); location.reload(); });
     document.getElementById('btnReload').addEventListener('click', loadList);
     document.getElementById('btnExportSummary').addEventListener('click', exportCurrentSummaryCSV);
+    document.getElementById('btnExportTrials').addEventListener('click', exportCurrentTrialsCSV);
+    document.getElementById('filterProject').addEventListener('change', () => {
+      try { localStorage.setItem(PROJECT_FILTER_KEY, $('#filterProject').value); } catch { /* Optional preference only. */ }
+      loadList();
+    });
+    document.getElementById('q').addEventListener('input', () => {
+      clearTimeout(searchTimer);
+      invalidateList();
+      searchTimer = setTimeout(loadList, 300);
+    });
     document.getElementById('q').addEventListener('keydown', e=>{ if (e.key === 'Enter') loadList(); });
     ['filterLang','filterCompletion','filterRandomized'].forEach(id => {
       document.getElementById(id).addEventListener('change', loadList);
     });
     document.getElementById('filterMinFormal').addEventListener('keydown', e=>{ if (e.key === 'Enter') loadList(); });
+    document.getElementById('filterMinFormal').addEventListener('input', () => {
+      clearTimeout(searchTimer);
+      invalidateList();
+      searchTimer = setTimeout(loadList, 300);
+    });
     document.getElementById('btnAddUser').addEventListener('click', addUser);
 
     const me = await checkMe();

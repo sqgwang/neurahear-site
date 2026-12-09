@@ -20,7 +20,10 @@
     .modal { padding: 20px; max-width: 920px; }
     .modal header { display:flex; align-items:center; gap:12px; padding:16px 20px; border-bottom:1px solid rgba(0,0,0,.08); }
     .modal main { padding: 20px; }
-    .admin-filters { display:grid; grid-template-columns: repeat(4, minmax(150px, 1fr)); gap:10px; align-items:end; margin-top:14px; }
+    .admin-filters { display:grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap:10px; align-items:end; margin-top:14px; }
+    .admin-filters label { min-width:0; }
+    .admin-filters .input { min-width:0; max-width:100%; box-sizing:border-box; }
+    #list { overflow-x:auto; }
     .admin-filters label { display:grid; gap:5px; font-size:.82rem; color:var(--text-dim,#667085); }
     .admin-metrics { display:grid; grid-template-columns: repeat(4, minmax(120px, 1fr)); gap:10px; margin-top:14px; }
     .metric-tile { border:1px solid var(--hairline,rgba(0,0,0,.12)); border-radius:12px; background:var(--surface-weak,rgba(118,118,128,.10)); padding:10px 12px; }
@@ -74,10 +77,17 @@
         <div style="margin-left:auto"></div>
         <input id="q" class="input" placeholder="Search PID / stimLang / gender / age…" />
         <button id="btnReload" class="secondary">Reload</button>
-        <button id="btnExportSummary" class="secondary">Export current CSV</button>
+        <button id="btnExportSummary" class="secondary" disabled>Export summary CSV</button>
+        <button id="btnExportTrials" class="secondary" disabled>Export trials CSV</button>
         <div id="count" class="note"></div>
       </div>
       <div class="admin-filters">
+        <label>Project
+          <select id="filterProject" class="input">
+            <option value="">All projects</option>
+            <option value="jc-hearing-care">JC Hearing Care</option>
+          </select>
+        </label>
         <label>Language
           <select id="filterLang" class="input">
             <option value="">All</option>
@@ -157,6 +167,6 @@
   </div>
 </dialog>
 
-<script src="admin.js?v=idin-20261209-not-heard-1"></script>
+<script src="admin.js?v=idin-20261209-project-filter-1"></script>
 </body>
 </html>
