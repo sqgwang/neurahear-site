@@ -479,7 +479,7 @@
         const trials = Array.isArray(payload.trials) ? payload.trials : [];
         const headers = [
           'participantId','language','condition','nDigits','practice','trialIndexInCond','digitsPresented',
-          'presentedSNR','effectiveSNR','response','correct','rt_ms','timestamp','uiVersion'
+          'presentedSNR','effectiveSNR','response','correct','rt_ms','timestamp','uiVersion','responseType','enteredBeforeNotHeard'
         ];
         const rows = [headers.join(',')].concat(
           trials.map(t => headers.map(h => JSON.stringify(t[h] ?? '')).join(','))

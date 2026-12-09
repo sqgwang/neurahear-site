@@ -7,7 +7,7 @@
   <script src="js/jc-project.js?v=idin-20261209-jc-fresh-1"></script>
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <link rel="stylesheet" href="css/styles.css?v=idin-20260907-guide-1" />
-  <link rel="stylesheet" href="css/participant.css?v=idin-20260907-guide-1">
+  <link rel="stylesheet" href="css/participant.css?v=idin-20261209-not-heard-1">
   <link rel="stylesheet" href="css/tutorial.css?v=idin-20261209-audio-guide-1">
 </head>
 <body>
@@ -76,6 +76,10 @@
       </div>
     </div>
 
+    <div class="not-heard-action">
+      <button id="notHeard" class="secondary" type="button" disabled data-i18n="notHeard" aria-describedby="notHeardHint">Can't hear any digits</button>
+      <p id="notHeardHint" data-i18n="notHeardHint">Heard some digits? Please guess.</p>
+    </div>
     <div class="center">
       <button id="nextConditionBtn" style="display:none;" data-i18n="nextCond">Next Condition</button>
       <button id="reviewTutorial" class="tutorial-link" type="button" data-i18n="guideReview">Review instructions</button>
@@ -120,8 +124,8 @@
     </div>
   </dialog>
 
-  <script src="js/i18n.js?v=idin-20261209-audio-guide-1"></script>
-  <script src="js/app.js?v=idin-20261209-jc-1"></script>
+  <script src="js/i18n.js?v=idin-20261209-not-heard-1"></script>
+  <script src="js/app.js?v=idin-20261209-not-heard-1"></script>
   <script src="js/tutorial-audio.js?v=idin-20261209-audio-guide-1"></script>
   <script src="js/tutorial.js?v=idin-20261209-audio-guide-1"></script>
   <script>
@@ -160,6 +164,7 @@
       document.getElementById('nextConditionBtn').addEventListener('click', () => {
         proceedToNextCondition();
       });
+      document.getElementById('notHeard').addEventListener('click', () => submitInput('not_heard'));
 
       // auto-start condition intro (showConditionIntro in app.js)
       if (window.dinProject) await window.prepareJcTest();

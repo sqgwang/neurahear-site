@@ -42,7 +42,7 @@
   function trialsToCSV(trials){
     const headers = [
       'participantId','language','condition','nDigits','practice','trialIndexInCond','digitsPresented',
-      'presentedSNR','effectiveSNR','response','correct','rt_ms','timestamp'
+      'presentedSNR','effectiveSNR','response','correct','rt_ms','timestamp','responseType','enteredBeforeNotHeard','uiVersion'
     ];
     const rows = [headers.join(',')].concat(
       (trials||[]).map(t => headers.map(h => JSON.stringify((t||{})[h] ?? '')).join(','))

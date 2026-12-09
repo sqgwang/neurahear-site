@@ -4,7 +4,7 @@ import vm from 'node:vm';
 
 // Exercise the real state machine with a silent audio adapter and in-memory storage.
 // Nothing is sent to a server, and the stimulus renderer itself is not altered.
-async function runCondition(condition, project = false) {
+async function runCondition(condition, project = false, notHeard = false) {
   const storage = new Map();
   if (project) {
     storage.set('userInfo', '{"pid":"RESEARCH-UNCHANGED"}');
@@ -37,7 +37,8 @@ async function runCondition(condition, project = false) {
     t: key => key,
     AudioContext: class {},
     testCondition: condition,
-    testProject: project
+    testProject: project,
+    testNotHeard: notHeard
   });
   context.window = context;
   if (project) vm.runInContext(fs.readFileSync('public/tools/digit-in-noise-test/js/jc-project.js', 'utf8'), context);
@@ -49,6 +50,10 @@ async function runCondition(condition, project = false) {
     resumeAudioContextForPlayback = async () => {};
     loadLanguageAudio = async language => { langBuffers[language] = {}; };
     renderMixedBufferAndPlay = async (_digits, snr) => {
+      const before = session.trials.length;
+      await submitInput('not_heard');
+      if (session.trials.length !== before) throw new Error('Not-heard accepted during audio');
+      if (!document.getElementById('notHeard').disabled) throw new Error('Not-heard button enabled during audio');
       playbackCount++;
       session.playbackEndedAt = Date.now();
       return { effectiveSNR: snr };
@@ -77,30 +82,38 @@ async function runCondition(condition, project = false) {
     const beforeGuide = JSON.stringify(session.trials);
     const beforePlayback = playbackCount;
     await startTrialPlay();
+    await submitInput('not_heard');
     if (playbackCount !== beforePlayback) throw new Error('Trial played under tutorial');
     if (canAcceptResponseInput()) throw new Error('Research input accepted under tutorial');
     window.recordDinGuidance('skipped');
     if (JSON.stringify(session.trials) !== beforeGuide) throw new Error('Tutorial changed research data');
     if (!window.getDinGuidanceContext().seen) throw new Error('Skip not remembered in this session');
     guidanceOpen = false;
+    await submitInput('not_heard');
+    if (JSON.stringify(session.trials) !== beforeGuide) throw new Error('Not-heard accepted before playback');
     await startTrialPlay();
+    if (document.getElementById('notHeard').disabled) throw new Error('Not-heard button not enabled after playback');
     answer = '';
     const beforeEmpty = session.trials.length;
     await submitInput();
     if (session.trials.length !== beforeEmpty) throw new Error('Empty response was recorded');
     const expected = () => COND_DEFS[condition].dir === 'backward'
       ? session.currentDigits.slice().reverse().join('') : session.currentDigits.join('');
-    answer = '0'.repeat(COND_DEFS[condition].nDigits);
-    await submitInput();
+    answer = testNotHeard ? '1' : '0'.repeat(COND_DEFS[condition].nDigits);
+    await submitInput(testNotHeard ? 'not_heard' : 'digits');
     if (session.practiceIdx[condition] !== 0) throw new Error('Incorrect practice advanced');
     for (let i = 0; i < N_PRACTICE; i++) {
       answer = expected();
-      await submitInput();
+      await submitInput(testNotHeard && i === 2 ? 'not_heard' : 'digits');
     }
     if (session.phase[condition] !== 'formal') throw new Error('Formal phase not reached');
     for (let i = 0; i < N_FORMAL; i++) {
       answer = i % 2 === 0 ? expected() : '0'.repeat(COND_DEFS[condition].nDigits);
-      await submitInput();
+      const previousCount = session.trials.length;
+      const saving = submitInput(testNotHeard && i % 2 ? 'not_heard' : 'digits');
+      await submitInput('not_heard');
+      await saving;
+      if (session.trials.length !== previousCount + 1) throw new Error('Double click duplicated a trial');
     }
     }
     return JSON.parse(JSON.stringify({
@@ -122,9 +135,20 @@ async function runCondition(condition, project = false) {
     assert.equal(result.playbackCount, 28);
     assert.deepEqual(Array.from(formal, trial => trial.presentedSNR), Array.from({ length: 24 }, (_, i) => i % 2 ? -2 : 0));
     assert.equal(result.result.condResults[condition].SRT, -1);
-    assert.ok(formal.every(trial => trial.uiVersion === 'idin-20261209-jc-1'));
+    assert.ok(formal.every(trial => trial.uiVersion === 'idin-20261209-not-heard-1'));
     assert.equal(formal.filter(trial => trial.correct).length, 12);
     console.log('PASS', condition, 'practice retry, response validation, 24 trials, SNR steps, SRT, UI version');
+    const withNotHeard = await runCondition(condition, false, true);
+    const newFormal = withNotHeard.trials.filter(trial => !trial.practice);
+    assert.equal(newFormal.length, 24);
+    assert.equal(withNotHeard.result.condResults[condition].SRT, result.result.condResults[condition].SRT);
+    assert.deepEqual(Array.from(newFormal, trial => trial.presentedSNR), Array.from(formal, trial => trial.presentedSNR));
+    const optedOut = withNotHeard.trials.filter(trial => trial.responseType === 'not_heard');
+    assert.equal(optedOut.length, 14);
+    assert.ok(optedOut.every(trial => trial.response === '' && trial.correct === false && trial.rt_ms >= 0));
+    assert.equal(optedOut[0].enteredBeforeNotHeard, '1');
+    assert.ok(newFormal.filter(trial => trial.correct).every(trial => trial.responseType === 'digits'));
+    console.log('PASS', condition, 'not-heard recording, partial input, practice rules, playback lock, duplicate prevention, unchanged incorrect-response SNR/SRT');
   }
   const order = ['3b', '5f', '2b', '3f', '2f'];
   const multiple = await runCondition(order);
@@ -146,4 +170,29 @@ async function runCondition(condition, project = false) {
   assert.equal(jc.result.condResults['3f'].SRT, -1);
   assert.equal(jc.result.condResults['3b'].SRT, -1);
   console.log('PASS JC full protocol: Cantonese 3f then 3b, 48 formal trials, unity gain, DOB and isolated storage');
+  const jcNotHeard = await runCondition(['3f', '3b'], true, true);
+  assert.equal(jcNotHeard.trials.filter(trial => !trial.practice).length, 48);
+  assert.equal(jcNotHeard.trials.filter(trial => !trial.practice && trial.responseType === 'not_heard').length, 24);
+  assert.equal(jcNotHeard.result.condResults['3f'].SRT, -1);
+  assert.equal(jcNotHeard.result.condResults['3b'].SRT, -1);
+  console.log('PASS JC complete-only protocol with explicit not-heard responses');
+  const admin = fs.readFileSync('public/tools/digit-in-noise-test/admin.js', 'utf8');
+  const csv = vm.runInNewContext('(' + admin.slice(admin.indexOf('function trialsToCSV('), admin.indexOf('function srtSummary(')).trim() + ')');
+  const legacy = { response: '274', correct: true, rt_ms: 1000 };
+  const recent = { response: '', correct: false, responseType: 'not_heard', enteredBeforeNotHeard: '2', rt_ms: 500 };
+  const rows = [legacy, recent];
+  const before = JSON.stringify(rows);
+  const lines = csv(rows).split('\n');
+  const headers = lines[0].split(',');
+  for (const field of ['responseType','enteredBeforeNotHeard','uiVersion']) assert.ok(headers.includes(field));
+  assert.equal(lines[1].split(',')[headers.indexOf('responseType')], '""');
+  assert.equal(lines[2].split(',')[headers.indexOf('responseType')], '"not_heard"');
+  assert.equal(lines[2].split(',')[headers.indexOf('response')], '""');
+  assert.equal(lines[2].split(',')[headers.indexOf('correct')], 'false');
+  assert.equal(JSON.stringify(rows), before, 'export must not rewrite historical records');
+  const results = fs.readFileSync('public/tools/digit-in-noise-test/results.html', 'utf8');
+  const resultHeaders = results.match(/const headers = \[([\s\S]*?)\];/)[1];
+  assert.ok(resultHeaders.includes("'responseType'"));
+  assert.ok(resultHeaders.includes("'enteredBeforeNotHeard'"));
+  console.log('PASS legacy/new trial CSV export preserves explicit opt-outs without rewriting old data');
 })().catch(error => { console.error(error); process.exitCode = 1; });

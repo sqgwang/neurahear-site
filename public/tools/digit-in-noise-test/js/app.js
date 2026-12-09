@@ -342,6 +342,8 @@ function setInputLock(locked) {
 }
 
 function disableKeypad(disabled) {
+  const notHeard = document.getElementById('notHeard');
+  if (notHeard) notHeard.disabled = !!disabled || !canAcceptResponseInput();
   // 禁用按钮
   document.querySelectorAll('.keypad-button, #clear, #ok').forEach(btn => { if (btn) btn.disabled = !!disabled; });
 
@@ -844,13 +846,17 @@ async function startTrialPlay() {
 }
 
 /* ========== SUBMIT / ADAPTIVE ========== */
-async function submitInput() {
+async function submitInput(responseType = 'digits') {
+  if (window.dinTutorial?.isOpen() || window.dinUI?.playbackActive) return;
+  const notHeard = responseType === 'not_heard';
+  if (notHeard && !canAcceptResponseInput()) return;
   // 若仍在播放锁定中，直接忽略（防止实体键盘 ENTER 误触）
   if (window.dinUI?.inputLocked) return;
 
   const inputEl = document.getElementById('input');
-  const input = getCurrentInput();
-  if (input.length === 0) {
+  const entered = getCurrentInput();
+  const input = notHeard ? '' : entered;
+  if (!notHeard && input.length === 0) {
     setTestStage('responding');
     setStatusMessage('enterDigits', 'warning');
     return;
@@ -862,7 +868,7 @@ async function submitInput() {
   }
 
   const expectedLen = getCurrentNDigits();
-  if (input.length !== expectedLen) {
+  if (!notHeard && input.length !== expectedLen) {
     setTestStage('responding');
     setStatusMessage('enterCount', 'warning', { count: expectedLen });
     return;
@@ -879,10 +885,10 @@ async function submitInput() {
   const expectedDigits = session.currentDigits ? session.currentDigits.slice() : [];
   const recallMode = condDef.dir === 'forward' ? 'forward' : 'backward';
   const expectedResponse = recallMode === 'forward' ? expectedDigits.join('') : expectedDigits.slice().reverse().join('');
-  const correct = (input === expectedResponse);
+  const correct = !notHeard && (input === expectedResponse);
 
   const trialRec = {
-    uiVersion: 'idin-20261209-jc-1',
+    uiVersion: 'idin-20261209-not-heard-1',
     participantId: (session.userInfo && session.userInfo.pid) || '',
     language: (session.userInfo && session.userInfo.stimLang) || '',
     condition: currCond,
@@ -894,6 +900,8 @@ async function submitInput() {
     presentedSNR: session.currentPresentedSNR,
     effectiveSNR: session._lastEffectiveSNR ?? null,
     response: input,
+    responseType: notHeard ? 'not_heard' : 'digits',
+    ...(notHeard ? { enteredBeforeNotHeard: entered } : {}),
     correct: !!correct,
     rt_ms: rtMs,
     timestamp: new Date().toISOString()
