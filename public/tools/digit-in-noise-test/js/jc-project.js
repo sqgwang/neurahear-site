@@ -17,7 +17,7 @@
   const read = key => {
     try { return JSON.parse(storage.getItem(key) || 'null'); } catch { return null; }
   };
-  const pageURL = name => `${name}?v=idin-20261209-jc-recovery-1&project=jc`;
+  const pageURL = name => `${name}?v=idin-20261209-jc-fresh-1&project=jc`;
   const today = () => {
     const parts = new Intl.DateTimeFormat('en', {
       timeZone: 'Asia/Hong_Kong', year: 'numeric', month: '2-digit', day: '2-digit'
@@ -40,10 +40,18 @@
     && user.projectId === 'jc-hearing-care' && validBirthDate(user.dateOfBirth)
     && user.stimLang === 'cantonese' && JSON.stringify(user.testConditions) === '["3f","3b"]'
     && user.calibration?.fixedNoiseGain === 1 && user.calibration?.protocolVersion === version;
-  const complete = session => ['3f', '3b'].every(id => session?.formalIdx?.[id] === 24);
+  const complete = session => {
+    if (!Array.isArray(session?.trials)) return false;
+    const formal = session.trials.filter(trial => trial?.practice === false);
+    return formal.length === 48 && ['3f', '3b'].every(id => session?.formalIdx?.[id] === 24
+      && formal.filter(trial => trial.condition === id).length === 24);
+  };
+  const previousAttempt = read('din_session');
+  const interrupted = !!previousAttempt && !complete(previousAttempt);
   window.dinStorage = storage;
   window.dinProject = { prefix, version, read, pageURL, today, validBirthDate, calibration, validUser, complete };
   window.prepareJcTest = async () => {
+    if (interrupted) { location.href = pageURL('jc.html'); return; }
     if (!validUser(read('userInfo')) || !calibration()) {
       location.href = pageURL('jc.html');
       return;
@@ -70,6 +78,9 @@
     }
   };
   document.documentElement.dataset.project = 'jc';
+  window.addEventListener('pageshow', event => {
+    if (event.persisted && document.getElementById('playTrial')) location.reload();
+  });
   document.addEventListener('DOMContentLoaded', () => {
     const selector = document.getElementById('uiLang');
     if (selector) {
@@ -88,5 +99,12 @@
     if (title) { title.removeAttribute('data-i18n'); title.textContent = '測試完成，多謝參與'; }
     const home = document.getElementById('returnHome');
     if (home) { home.removeAttribute('data-i18n'); home.textContent = '下一位參加者'; }
+    const exit = document.getElementById('jcExit');
+    if (exit) {
+      exit.hidden = false;
+      exit.addEventListener('click', () => {
+        if (confirm('返回首頁會結束本次測試。未完成的測試不會保存。確定返回？')) location.href = pageURL('jc.html');
+      });
+    }
   });
 })();

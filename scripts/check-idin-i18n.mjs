@@ -73,7 +73,7 @@ for (const page of ['index', 'info', 'calibrate', 'test', 'results']) {
 
 // Exercise result-status language changes without running upload or touching a server.
 const resultsHTML = fs.readFileSync(root + 'results.html', 'utf8');
-assert.ok(fs.readFileSync(root + 'test.html', 'utf8').includes('js/tutorial.js?v=idin-20261209-jc-1'));
+assert.ok(fs.readFileSync(root + 'test.html', 'utf8').includes('js/tutorial.js?v=idin-20261209-keypad-1'));
 for (const script of resultsHTML.matchAll(/<script>([\s\S]*?)<\/script>/g)) vm.runInContext(script[1], context);
 for (const id of ['uploadPanel', 'uploadBadge', 'retryUpload']) nodes.set(id, { dataset: {}, style: {} });
 vm.runInContext("currentUploadRecord = { status: 'saved', serverId: 'QA', attemptCount: 1 };", context);

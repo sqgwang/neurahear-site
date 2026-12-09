@@ -8,8 +8,33 @@
   let answer = '';
   let feedback = '';
   let review = false;
+  let timers = [];
+  const buttons = Array.from(el('guideKeypad').querySelectorAll('button'));
+  const stopDemo = () => {
+    timers.forEach(clearTimeout); timers = [];
+    [...buttons, ...el('guideHeard').children, ...el('guideExpected').children].forEach(node => node.classList.remove('guide-lit'));
+  };
+  const later = (fn, delay) => { timers.push(setTimeout(fn, delay)); };
   const digits = () => [2, 7, 4, 1, 9].slice(0, context.nDigits);
   const expected = () => (context.dir === 'backward' ? digits().reverse() : digits()).join('');
+  const demo = () => {
+    stopDemo();
+    dialog.dataset.demoPhase = 'heard';
+    el('guideDemoPhase').textContent = t('guideExampleLabel');
+    const flash = (node, button) => {
+      node?.classList.add('guide-lit'); button?.classList.add('guide-lit');
+      later(() => { node?.classList.remove('guide-lit'); button?.classList.remove('guide-lit'); }, 650);
+    };
+    const keyFor = digit => buttons.find(button => button.dataset.digit === String(digit));
+    digits().forEach((digit, i) => later(() => flash(el('guideHeard').children[i], keyFor(digit)), 400 + i * 900));
+    const answerStart = 400 + context.nDigits * 900 + 600;
+    later(() => {
+      dialog.dataset.demoPhase = 'answer';
+      el('guideDemoPhase').textContent = t('guideAnswerLabel');
+    }, answerStart);
+    Array.from(expected()).forEach((digit, i) => later(() => flash(el('guideExpected').children[i], keyFor(digit)), answerStart + i * 900));
+    later(() => flash(null, el('guideCheck')), answerStart + context.nDigits * 900);
+  };
   const drawDigits = (target, values, count) => {
     target.replaceChildren();
     for (let i = 0; i < count; i++) {
@@ -26,6 +51,7 @@
     el('guideFeedback').dataset.tone = feedback ? 'warning' : '';
   };
   const render = (focus = true) => {
+    stopDemo();
     dialog.dataset.step = String(step);
     el('guideStep').textContent = t('guideStep', { step: step + 1 });
     el('guideTitle').textContent = t(step === 0
@@ -38,8 +64,10 @@
     el('guideExample').hidden = step === 2;
     drawDigits(el('guideHeard'), digits(), context.nDigits);
     el('guideHeard').setAttribute('aria-label', t('guideHeard', { digits: digits().join(' ') }));
-    el('guideHeard').classList.toggle('guide-animate', step === 0);
     el('guideReplay').hidden = step !== 0;
+    el('guideKeypad').hidden = step === 2;
+    el('guideDemoPhase').hidden = step !== 0;
+    buttons.forEach(button => { button.disabled = step !== 1; });
     el('guideTry').hidden = step !== 1;
     const showExampleAnswer = step !== 1;
     el('guideResult').hidden = !showExampleAnswer;
@@ -55,6 +83,7 @@
     el('guideNext').hidden = step === 1;
     el('guideNext').textContent = t(step === 2 ? (review && context.started ? 'guideReturn' : 'guideStart') : 'guideNext');
     if (step === 1) renderAnswer();
+    if (step === 0) demo();
     if (focus) {
       dialog.scrollTop = 0;
       el('guideTitle').focus({ preventScroll: true });
@@ -76,7 +105,7 @@
     if (!dialog.open) return;
     window.recordDinGuidance(action);
     dialog.close();
-    el('guideHeard').classList.remove('guide-animate');
+    stopDemo();
     el('playTrial').focus({ preventScroll: true });
     if (start) window.startTrialPlay();
   };
@@ -104,12 +133,9 @@
     else { step++; render(); }
   });
   el('guideBack').addEventListener('click', () => { step--; render(); });
-  el('guideReplay').addEventListener('click', () => {
-    el('guideHeard').classList.remove('guide-animate');
-    void el('guideHeard').offsetWidth;
-    el('guideHeard').classList.add('guide-animate');
-  });
+  el('guideReplay').addEventListener('click', demo);
   el('guideKeypad').addEventListener('click', event => {
+    if (!dialog.open || step !== 1) return;
     const button = event.target.closest('button');
     if (button?.dataset.digit != null) input(button.dataset.digit);
     else if (button?.id === 'guideDelete') remove();
@@ -124,6 +150,7 @@
   });
   el('reviewTutorial').addEventListener('click', () => open(true));
   document.addEventListener('uiLanguageChanged', () => { if (dialog.open) render(false); });
+  window.addEventListener('pagehide', stopDemo);
   window.dinTutorial = {
     isOpen: () => dialog.open,
     offer: () => {

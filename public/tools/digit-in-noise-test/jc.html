@@ -6,14 +6,15 @@
   <title>JC Hearing Care</title>
   <link rel="stylesheet" href="css/styles.css?v=idin-20260907-guide-1">
   <link rel="stylesheet" href="css/participant.css?v=idin-20260907-guide-1">
-  <link rel="stylesheet" href="css/jc.css?v=idin-20261209-jc-recovery-1">
-  <script src="js/jc-project.js?v=idin-20261209-jc-recovery-1"></script>
+  <link rel="stylesheet" href="css/jc.css?v=idin-20261209-jc-fresh-1">
+  <script src="js/jc-project.js?v=idin-20261209-jc-fresh-1"></script>
 </head>
 <body>
   <header class="topbar"><div class="brand"><img src="/brand/neurahear-mark.svg" alt="NeuraHear">JC Hearing Care</div></header>
   <main class="container jc-entry">
     <h1>粵語數字聆聽測試</h1>
     <p>請戴好耳筒，填寫以下資料。</p>
+    <p class="note">請一次完成兩部分測試。中途返回首頁或重新整理，需重新開始。</p>
     <form id="jcForm">
       <label for="jcId">參加者 ID</label>
       <input id="jcId" name="participantId" type="text" required maxlength="80" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -27,26 +28,15 @@
       <p id="jcStatus" role="status" aria-live="polite"></p>
       <button id="jcNext" class="primary" type="submit" disabled>下一步</button>
     </form>
-    <button id="jcResume" class="secondary" type="button" hidden>繼續上次測試</button>
-    <details id="jcRecovery" class="jc-recovery" hidden>
-      <summary>工作人員：處理上次測試／暫存記錄</summary>
-      <p id="jcPendingSummary"></p>
-      <button id="jcPark" class="secondary" type="button" hidden>暫存上次測試，開始新測試</button>
-      <section id="jcParkConfirm" hidden aria-labelledby="jcParkTitle">
-        <h2 id="jcParkTitle">保留上次記錄，再開始新測試？</h2>
-        <p>上次的資料、答案及待上傳結果會保留在這部裝置的這個瀏覽器，不會刪除，也不會自動上傳至伺服器。稍後可在下方恢復測試或下載備份。</p>
-        <label class="jc-check"><input id="jcParkAcknowledged" type="checkbox"><span>我是工作人員，已關閉其他測試分頁，並明白暫存不等於已上傳；清除瀏覽器資料會失去本機記錄。</span></label>
-        <div class="jc-controls"><button id="jcParkCancel" class="secondary" type="button">返回</button><button id="jcParkSave" class="primary" type="button" disabled>確認暫存</button></div>
-      </section>
-      <p id="jcRecoveryStatus" role="status" aria-live="polite"></p>
-      <h2 id="jcArchivesTitle" hidden>本機暫存記錄</h2>
-      <p id="jcArchivesNote" class="note" hidden>暫存不等於已上傳。請在這部裝置恢復並完成上傳；亦可下載備份妥善保管，備份包含 ID、出生日期及測試資料。</p>
-      <div id="jcArchives"></div>
+    <details id="jcCompleted" class="jc-completed" hidden>
+      <summary>工作人員：已完成但未上傳的結果</summary>
+      <p>以下測試已完整完成，結果仍保留在本機。不影響下一位開始，請稍後完成上傳。</p>
+      <div id="jcCompletedList"></div>
     </details>
     <footer class="jc-staff"><a href="jc-calibrate.html?v=idin-20261209-jc-results-1">工作人員：設備聲音檢查</a><a href="index.html?v=idin-20261209-jc-1">返回 iDIN</a></footer>
     <noscript>請啟用瀏覽器的 JavaScript 才能進行測試。</noscript>
   </main>
-  <script src="js/jc-entry.js?v=idin-20261209-jc-recovery-1"></script>
-  <script src="js/jc-recovery.js?v=idin-20261209-jc-recovery-1"></script>
+  <script src="js/jc-completed.js?v=idin-20261209-jc-fresh-1"></script>
+  <script src="js/jc-entry.js?v=idin-20261209-jc-fresh-1"></script>
 </body>
 </html>

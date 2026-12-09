@@ -12,7 +12,8 @@ function harness(active = true) {
       value: '', checked: false, disabled: false, hidden: false, textContent: '', dataset: {}, style: {},
       handlers: {}, addEventListener(type, callback) { this.handlers[type] = callback; }, focus() {},
       setAttribute(key, value) { this[key] = value; }, removeAttribute(key) { delete this[key]; },
-      children: [], append(...items) { this.children.push(...items); }, replaceChildren(...items) { this.children = items; }
+      children: [], append(...items) { this.children.push(...items); }, replaceChildren(...items) { this.children = items; },
+      appendChild(item) { this.children.push(item); }
     });
     return nodes.get(id);
   };
@@ -26,6 +27,7 @@ function harness(active = true) {
   context.window = context;
   const run = path => vm.runInContext(fs.readFileSync(root + path, 'utf8'), context);
   run('js/jc-project.js');
+  run('js/jc-completed.js');
   return { context, store, node, run };
 }
 function prepare(h) {
@@ -69,83 +71,66 @@ assert.equal(ready.store.get('userInfo'), '{"pid":"RESEARCH"}');
 assert.equal(ready.context.dinProject.validUser({ ...user, stimLang: 'mandarin' }), false);
 assert.equal(ready.context.dinProject.validUser({ ...user, testConditions: ['3b', '3f'] }), false);
 
+const formalTrials = () => ['3f','3b'].flatMap(condition => Array.from({length:24}, (_,i) => ({
+  condition, practice:false, language:'cantonese', trialIndexInCond:i
+})));
 for (const complete of [false, true]) {
-  const pending = harness(); prepare(pending);
-  const old = { sessionId: 'pending-test', formalIdx: complete ? { '3f': 24, '3b': 24 } : { '3f': 2 }, trials: [] };
-  pending.context.dinStorage.setItem('userInfo', JSON.stringify(user));
-  pending.context.dinStorage.setItem('din_session', JSON.stringify(old));
-  pending.run('js/jc-entry.js'); fill(pending);
-  assert.equal(pending.context.location.href, '');
-  assert.equal(pending.context.dinProject.read('din_session').sessionId, 'pending-test');
-  assert.equal(pending.node('jcResume').hidden, false);
-  pending.node('jcResume').handlers.click();
-  assert.ok(pending.context.location.href.startsWith(complete ? 'results.html' : 'test.html'));
-}
-
-// Recovery uses durable snapshots, never discards an unfinished or unuploaded session.
-for (const complete of [false, true]) {
-  const recovery = harness();
-  const deviceReceipt = prepare(recovery);
-  const rs = recovery.context.dinStorage;
-  const old = { sessionId: 'parked', formalIdx: complete ? { '3f': 24, '3b': 24 } : { '3f': 5 }, trials: [{response:'123'}] };
-  const queue = { status: 'failed', payload: { meta: { completionMode: { '3f':'independent', '3b':'staff_assisted' } } } };
-  rs.setItem('userInfo', JSON.stringify(user)); rs.setItem('din_session', JSON.stringify(old));
-  rs.setItem('din_calibration', JSON.stringify(deviceReceipt)); rs.setItem('idin_result_upload_v1:parked', JSON.stringify(queue));
-  recovery.run('js/jc-entry.js'); recovery.run('js/jc-recovery.js');
-  assert.equal(recovery.node('jcNext').disabled, true);
-  recovery.node('jcPark').handlers.click();
-  recovery.node('jcParkSave').handlers.click();
-  assert.equal(rs.getItem('session_archives_v1'), null, 'explicit staff acknowledgement required');
-  recovery.node('jcParkAcknowledged').checked = true;
-  recovery.node('jcParkAcknowledged').handlers.change();
-  recovery.node('jcParkSave').handlers.click();
-  const archive = JSON.parse(rs.getItem('session_archives_v1'))[0];
-  assert.deepEqual(JSON.parse(archive.snapshot.din_session), old);
-  assert.equal(archive.snapshot.userInfo, JSON.stringify(user));
-  assert.equal(rs.getItem('din_session'), null);
-  assert.equal(rs.getItem('userInfo'), null);
-  assert.equal(rs.getItem('idin_result_upload_v1:parked'), JSON.stringify(queue));
-  assert.deepEqual(JSON.parse(rs.getItem('device_calibration')), deviceReceipt);
-  assert.equal(recovery.store.get('userInfo'), '{"pid":"RESEARCH"}');
-  assert.equal(recovery.node('jcNext').disabled, false);
-  recovery.run('js/jc-recovery.js');
-  const restore = recovery.node('jcArchives').children[0].children[2];
-  assert.equal(restore.disabled, false, 'archived record is recoverable after refresh');
-  rs.setItem('userInfo', JSON.stringify({...user,pid:'NEW'}));
-  restore.handlers.click();
-  assert.equal(JSON.parse(rs.getItem('userInfo')).pid, 'NEW', 'restore cannot overwrite another unfinished participant');
-  rs.removeItem('userInfo'); restore.handlers.click();
-  assert.equal(rs.getItem('din_session'), JSON.stringify(old));
-  assert.equal(rs.getItem('userInfo'), JSON.stringify(user));
-  assert.equal(rs.getItem('idin_result_upload_v1:parked'), JSON.stringify(queue));
-  assert.ok(JSON.parse(rs.getItem('session_archives_v1'))[0].restoredAt);
-  recovery.node('jcResume').handlers.click();
-  assert.ok(recovery.context.location.href.startsWith(complete ? 'results.html' : 'test.html'));
-}
-for (const failure of ['quota', 'changed']) {
-  const recovery = harness(); prepare(recovery);
-  const rs = recovery.context.dinStorage;
-  rs.setItem('userInfo', JSON.stringify(user));
-  rs.setItem('din_session', '{"sessionId":"protected","trials":[1,2]}');
-  recovery.run('js/jc-entry.js'); recovery.run('js/jc-recovery.js');
-  recovery.node('jcPark').handlers.click(); recovery.node('jcParkAcknowledged').checked = true;
-  if (failure === 'changed') rs.setItem('din_session', '{"sessionId":"protected","trials":[1,2,3]}');
-  else {
-    const set = rs.setItem;
-    rs.setItem = (key, value) => { if (key === 'session_archives_v1') throw new Error('quota'); set(key,value); };
+  const pending = harness(); const receipt = prepare(pending);
+  const old = { sessionId:'previous-test', formalIdx: complete ? {'3f':24,'3b':24} : {'3f':2},
+    trials:complete ? formalTrials() : formalTrials().slice(0,2) };
+  pending.context.dinStorage.setItem('userInfo',JSON.stringify(user));
+  pending.context.dinStorage.setItem('din_session',JSON.stringify(old));
+  pending.run('js/jc-entry.js');
+  assert.equal(pending.context.dinStorage.getItem('din_session'),null);
+  assert.equal(pending.context.dinStorage.getItem('userInfo'),null);
+  assert.equal(pending.node('jcNext').disabled,false);
+  assert.equal(pending.context.jcCompleted.pending().length,complete ? 1 : 0);
+  assert.equal(pending.context.dinStorage.getItem('session_archives_v1'),null,'no incomplete archive is created');
+  assert.equal(pending.store.get('userInfo'),'{"pid":"RESEARCH"}');
+  assert.equal(pending.context.dinStorage.getItem('device_calibration'),JSON.stringify(receipt));
+  if (complete) {
+    pending.node('jcCompletedList').children[0].handlers.click();
+    assert.ok(pending.context.location.href.startsWith('results.html'));
+    assert.equal(pending.context.dinStorage.getItem('din_session'),JSON.stringify(old));
+    pending.run('js/jc-entry.js');
+    assert.equal(pending.context.jcCompleted.pending().length,1,'refresh does not duplicate completed results');
   }
-  const before = rs.getItem('din_session');
-  recovery.node('jcParkSave').handlers.click();
-  assert.equal(rs.getItem('din_session'), before);
-  assert.equal(rs.getItem('userInfo'), JSON.stringify(user));
-  assert.equal(rs.getItem('session_archives_v1'), null);
-  assert.equal(recovery.node('jcNext').disabled, true);
+  fill(pending);
+  assert.ok(pending.context.location.href.startsWith('test.html'),'old results never block the next participant');
+  assert.equal(pending.context.dinStorage.getItem('din_session'),null);
 }
-console.log('PASS JC recovery: archive, refresh, restore, pending-upload preservation, quota failure and stale-page protection');
+const countsOnly = { formalIdx:{'3f':24,'3b':24}, trials:[] };
+assert.equal(p.complete(countsOnly),false,'counter alone is not a completed test');
+assert.equal(p.complete({...countsOnly,trials:formalTrials().slice(0,47)}),false);
+assert.equal(p.complete({...countsOnly,trials:formalTrials()}),true);
+assert.equal(p.complete({...countsOnly,trials:{}}),false);
+assert.equal(p.complete({...countsOnly,trials:[...formalTrials(),{practice:false,condition:'2f'}]}),false);
+const interrupted = harness(); prepare(interrupted);
+interrupted.context.dinStorage.setItem('userInfo',JSON.stringify(user));
+interrupted.context.dinStorage.setItem('din_session',JSON.stringify({sessionId:'interrupted',trials:formalTrials().slice(0,3)}));
+interrupted.run('js/jc-project.js');
+await interrupted.context.prepareJcTest();
+assert.ok(interrupted.context.location.href.startsWith('jc.html'),'reloading a partial attempt returns to a fresh entry');
+interrupted.run('js/jc-entry.js');
+assert.equal(interrupted.context.dinStorage.getItem('din_session'),null);
+assert.equal(interrupted.context.jcCompleted.pending().length,0);
+const noSpace = harness(); prepare(noSpace);
+noSpace.context.dinStorage.setItem('userInfo',JSON.stringify(user));
+const completeSession = {...countsOnly,sessionId:'must-preserve',trials:formalTrials()};
+noSpace.context.dinStorage.setItem('din_session',JSON.stringify(completeSession));
+const set = noSpace.context.dinStorage.setItem;
+noSpace.context.dinStorage.setItem = (key,value) => {
+  if (key === 'completed_sessions_v1') throw new Error('quota');
+  set(key,value);
+};
+noSpace.run('js/jc-entry.js');
+assert.equal(noSpace.context.dinStorage.getItem('din_session'),JSON.stringify(completeSession));
+assert.equal(noSpace.node('jcNext').disabled,true,'a complete result must not be lost on quota failure');
+console.log('PASS JC fresh-entry policy: discard incomplete, preserve complete, unblock new tests, verify all 48 formal trials');
 
 // Collect and retry the real upload payload, using a local stub rather than the server.
 const session = { sessionId: 'jc-local-result', userInfo: user, conditionOrder: ['3f', '3b'],
-  formalIdx: { '3f': 24, '3b': 24 }, trials: [{ condition: '3f', language: 'cantonese', practice: false }] };
+  formalIdx: { '3f': 24, '3b': 24 }, trials: formalTrials() };
 ready.context.dinStorage.setItem('din_session', JSON.stringify(session));
 ready.context.dinStorage.setItem('din_calibration', JSON.stringify({ confirmedAt: 'CHANGED-LATER' }));
 ready.context.t = key => key;
@@ -174,6 +159,11 @@ await vm.runInContext('uploadRecord(currentUploadRecord)', ready.context);
 assert.equal(sent, undefined, 'both conditions are required');
 select('jc3bAssisted');
 assert.equal(ready.node('retryUpload').disabled, false);
+const completeRaw = ready.context.dinStorage.getItem('din_session');
+ready.context.dinStorage.setItem('din_session',JSON.stringify({...session,trials:session.trials.slice(0,47)}));
+await vm.runInContext('uploadRecord(ensureUploadRecord(null, collectResults().payload))', ready.context);
+assert.equal(sent,undefined,'incomplete JC results must not reach the server even with completion modes');
+ready.context.dinStorage.setItem('din_session',completeRaw);
 vm.runInContext('ensureUploadRecord(null, collectResults().payload)', ready.context);
 assert.equal(ready.context.dinProject.read('idin_result_upload_v1:jc-local-result').payload.meta.completionMode['3b'], 'staff_assisted', 'draft survives refresh');
 await vm.runInContext('uploadRecord(currentUploadRecord)', ready.context);

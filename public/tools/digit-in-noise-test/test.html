@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8" />
   <title>iDIN Test</title>
-  <link rel="stylesheet" href="css/jc.css?v=idin-20261209-jc-recovery-1">
-  <script src="js/jc-project.js?v=idin-20261209-jc-recovery-1"></script>
+  <link rel="stylesheet" href="css/jc.css?v=idin-20261209-jc-fresh-1">
+  <script src="js/jc-project.js?v=idin-20261209-jc-fresh-1"></script>
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <link rel="stylesheet" href="css/styles.css?v=idin-20260907-guide-1" />
   <link rel="stylesheet" href="css/participant.css?v=idin-20260907-guide-1">
-  <link rel="stylesheet" href="css/tutorial.css?v=idin-20260907-guide-1">
+  <link rel="stylesheet" href="css/tutorial.css?v=idin-20261209-keypad-1">
 </head>
 <body>
   <header class="topbar">
@@ -79,6 +79,7 @@
     <div class="center">
       <button id="nextConditionBtn" style="display:none;" data-i18n="nextCond">Next Condition</button>
       <button id="reviewTutorial" class="tutorial-link" type="button" data-i18n="guideReview">Review instructions</button>
+      <button id="jcExit" class="tutorial-link" type="button" hidden>返回 JC 首頁</button>
     </div>
   </main>
 
@@ -89,25 +90,28 @@
     </div>
     <h2 id="guideTitle" tabindex="-1"></h2>
     <p id="guideText"></p>
-    <div id="guideExample" class="guide-example">
+    <div class="guide-demo-examples">
+      <div id="guideExample" class="guide-example">
       <p id="guideExampleLabel"></p>
       <div id="guideHeard" class="guide-digits" aria-label="Example"></div>
-      <button id="guideReplay" class="tutorial-link" type="button" data-i18n="guideReplay">Show again</button>
-    </div>
-    <div id="guideTry">
-      <div id="guideAnswer" class="guide-digits" role="group"></div>
-      <p id="guideFeedback" role="status" aria-live="polite"></p>
-      <div id="guideKeypad" class="guide-keypad">
-        <button type="button" data-digit="1">1</button><button type="button" data-digit="2">2</button><button type="button" data-digit="3">3</button>
-        <button type="button" data-digit="4">4</button><button type="button" data-digit="5">5</button><button type="button" data-digit="6">6</button>
-        <button type="button" data-digit="7">7</button><button type="button" data-digit="8">8</button><button type="button" data-digit="9">9</button>
-        <button type="button" id="guideDelete" data-i18n="backspace">Delete</button><button type="button" data-digit="0">0</button><button type="button" id="guideCheck" class="primary" data-i18n="ok">OK</button>
-      </div>
     </div>
     <div id="guideResult" class="guide-result">
       <p data-i18n="guideAnswerLabel">You enter:</p>
       <div id="guideExpected" class="guide-digits"></div>
     </div>
+    </div>
+    <div id="guideTry">
+      <div id="guideAnswer" class="guide-digits" role="group"></div>
+      <p id="guideFeedback" role="status" aria-live="polite"></p>
+    </div>
+    <p id="guideDemoPhase" role="status" aria-live="polite"></p>
+    <div id="guideKeypad" class="guide-keypad">
+        <button type="button" data-digit="1">1</button><button type="button" data-digit="2">2</button><button type="button" data-digit="3">3</button>
+        <button type="button" data-digit="4">4</button><button type="button" data-digit="5">5</button><button type="button" data-digit="6">6</button>
+        <button type="button" data-digit="7">7</button><button type="button" data-digit="8">8</button><button type="button" data-digit="9">9</button>
+        <button type="button" id="guideDelete" data-i18n="backspace">Delete</button><button type="button" data-digit="0">0</button><button type="button" id="guideCheck" class="primary" data-i18n="ok">OK</button>
+      </div>
+    <button id="guideReplay" class="tutorial-link" type="button" data-i18n="guideReplay">Show again</button>
     <p id="guidePracticeDetails" hidden></p>
     <p id="guideNote"></p>
     <div class="guide-actions">
@@ -118,7 +122,7 @@
 
   <script src="js/i18n.js?v=idin-20261209-jc-1"></script>
   <script src="js/app.js?v=idin-20261209-jc-1"></script>
-  <script src="js/tutorial.js?v=idin-20261209-jc-1"></script>
+  <script src="js/tutorial.js?v=idin-20261209-keypad-1"></script>
   <script>
     document.addEventListener('DOMContentLoaded', async () => {
       const sel = document.getElementById('uiLang');

@@ -15,10 +15,22 @@ body:has(.tutorial[open]) { overflow: hidden; }
 .guide-digits { display: flex; gap: 8px; justify-content: center; direction: ltr; }
 .guide-digits span { display: grid; place-items: center; flex: 1 1 0; min-width: 0; max-width: 64px; height: 56px; border: 2px solid #73877b; border-radius: 8px; color: #171b1a; background: #f0f4f1; font-size: 32px; font-weight: 700; }
 .guide-digits .guide-lit { background: #175950; color: #fff; border-color: #175950; }
-.guide-digits.guide-animate span { animation: guide-digit 750ms ease-in-out both; animation-delay: calc(var(--digit-index) * 800ms); }
-@keyframes guide-digit { 0%, 100% { background: #f0f4f1; color: #171b1a; } 25%, 75% { background: #175950; color: #fff; } }
 .guide-keypad { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; max-width: 440px; margin: auto; }
 .guide-keypad button { min-width: 0; height: 56px; padding: 4px; background: #f0f4f1; color: #171b1a; border: 1px solid #73877b; border-radius: 8px; font: inherit; font-size: 28px; box-shadow: none; }
+.guide-keypad button:disabled { opacity: 1; cursor: default; background: #f0f4f1 !important; color: #171b1a !important; }
+.tutorial .guide-digits .guide-lit,
+.tutorial .guide-keypad .guide-lit { background: #175950 !important; color: #fff !important; border-color: #175950 !important; box-shadow: inset 0 0 0 2px #175950; }
+.tutorial[data-demo-phase="heard"] .guide-lit { background: #245d86 !important; border-color: #245d86 !important; box-shadow: inset 0 0 0 2px #245d86; }
+#guideDemoPhase { min-height: 26px; text-align: center; font-weight: 700; font-size: 18px; }
+.tutorial[data-step="0"] .guide-example { margin: 8px 0; padding: 4px 0 8px; }
+.tutorial[data-step="0"] .guide-digits span { height: 44px; font-size: 28px; }
+.tutorial[data-step="0"] #guideNote { font-size: 16px; margin: 4px 0; }
+.tutorial[data-step="0"] #guideReplay { min-height: 40px; padding: 4px 8px; }
+.tutorial[data-step="0"] .guide-demo-examples { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 8px 0; border-block: 1px solid #b9c6bf; padding: 8px 0; }
+.tutorial[data-step="0"] .guide-example,
+.tutorial[data-step="0"] .guide-result { border: 0; padding: 0; margin: 0; min-width: 0; }
+.tutorial[data-step="0"] .guide-demo-examples p { margin: 0 0 8px; }
+.tutorial[data-step="0"] .guide-digits { gap: 6px; }
 #guideDelete, #guideCheck { font-size: 20px; }
 #guideFeedback { min-height: 58px; font-size: 18px; margin: 8px 0; }
 #guideFeedback[data-tone="warning"] { color: #854208; }
@@ -32,10 +44,23 @@ body:has(.tutorial[open]) { overflow: hidden; }
   .tutorial h2 { font-size: 24px; }
   .guide-actions { gap: 8px; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .guide-digits.guide-animate span { animation: none; }
+@media (max-height: 820px) {
+  .tutorial[data-step="0"] { padding: 12px; }
+  .tutorial[data-step="0"] .guide-top { top: -12px; }
+  .tutorial[data-step="0"] h2 { font-size: 24px; margin: 6px 0; }
+  .tutorial[data-step="0"] p { font-size: 18px; line-height: 1.3; margin: 6px 0; }
+  .tutorial[data-step="0"] .guide-keypad { gap: 6px; }
+  .tutorial[data-step="0"] .guide-keypad button { height: 48px; min-height: 48px; }
+  .tutorial[data-step="0"] .guide-actions { margin-top: 8px; }
 }
 @media (max-width: 560px) and (max-height: 740px) {
+  .tutorial[data-step="0"] { padding: 10px; }
+  .tutorial[data-step="0"] .guide-top { top: -10px; }
+  .tutorial[data-step="0"] h2 { font-size: 22px; margin: 4px 0; }
+  .tutorial[data-step="0"] p { font-size: 18px; line-height: 1.3; margin: 6px 0; }
+  .tutorial[data-step="0"] .guide-keypad { gap: 6px; }
+  .tutorial[data-step="0"] .guide-keypad button { height: 48px; min-height: 48px; }
+  .tutorial[data-step="0"] .guide-actions { margin-top: 8px; }
   .tutorial[data-step="1"] { padding: 10px; }
   .tutorial[data-step="1"] .guide-top { top: -10px; }
   .tutorial[data-step="1"] h2 { font-size: 22px; margin: 4px 0; }

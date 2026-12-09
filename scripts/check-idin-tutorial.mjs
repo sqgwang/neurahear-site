@@ -5,9 +5,12 @@ import vm from 'node:vm';
 // A small DOM adapter runs the actual tutorial without audio or server access.
 function harness(id, language) {
   const nodes = new Map();
+  let now = 0;
+  let timerId = 0;
+  const timers = new Map();
   const make = () => ({
     textContent: '', dataset: {}, hidden: false, open: false, children: [],
-    style: { setProperty() {} }, classList: { toggle() {}, add() {}, remove() {} },
+    style: { setProperty() {} }, classList: { values: new Set(), toggle() {}, add(value) { this.values.add(value); }, remove(value) { this.values.delete(value); } },
     handlers: {}, attributes: {},
     addEventListener(type, fn) { this.handlers[type] = fn; },
     setAttribute(key, value) { this.attributes[key] = value; },
@@ -16,11 +19,16 @@ function harness(id, language) {
     focus() {}, showModal() { this.open = true; }, close() { this.open = false; }
   });
   const node = key => { if (!nodes.has(key)) nodes.set(key, make()); return nodes.get(key); };
+  const keys = Array.from({length:10}, (_,i) => { const key = make(); key.dataset.digit = String(i); return key; });
+  node('guideKeypad').querySelectorAll = () => [...keys, node('guideDelete'), node('guideCheck')];
   const ctx = { id, nDigits: Number(id[0]), dir: id[1] === 'b' ? 'backward' : 'forward', firstCondition: true, seen: false, started: false };
   const records = [];
   let plays = 0;
   const environment = {
     document: { getElementById: node, createElement: make, addEventListener() {} },
+    addEventListener() {},
+    setTimeout(fn, delay) { timers.set(++timerId, {fn, time:now+delay}); return timerId; },
+    clearTimeout(id) { timers.delete(id); },
     localStorage: { getItem: () => language || 'english' },
     t: (key, vars = {}) => key + JSON.stringify(vars),
     dinUI: { stage: 'ready' },
@@ -33,7 +41,16 @@ function harness(id, language) {
   vm.runInNewContext(fs.readFileSync('public/tools/digit-in-noise-test/js/tutorial.js', 'utf8'), environment);
   const click = key => node(key).handlers.click();
   const digit = value => node('guideKeypad').handlers.click({ target: { closest: () => ({ dataset: { digit: value } }) } });
-  return { node, ctx, records, click, digit, environment, plays: () => plays };
+  const advance = duration => {
+    const end = now + duration;
+    while (true) {
+      const next = [...timers.entries()].sort((a,b) => a[1].time-b[1].time)[0];
+      if (!next || next[1].time > end) break;
+      now = next[1].time; timers.delete(next[0]); next[1].fn();
+    }
+    now = end;
+  };
+  return { node, ctx, records, click, digit, environment, plays: () => plays, keys, advance, timers };
 }
 
 for (const condition of ['2f', '2b', '3f', '3b', '5f']) {
@@ -42,6 +59,27 @@ for (const condition of ['2f', '2b', '3f', '3b', '5f']) {
   e.dinTutorial.offer();
   assert.equal(e.dinTutorial.isOpen(), true);
   assert.equal(node('guideHeard').children.length, h.ctx.nDigits);
+  assert.equal(node('guideKeypad').hidden, false);
+  assert.ok(h.keys.every(key => key.disabled), 'demonstration keypad cannot accept answers');
+  const heard = [2,7,4,1,9].slice(0,h.ctx.nDigits);
+  const shown = h.ctx.dir === 'backward' ? heard.slice().reverse() : heard;
+  h.advance(400);
+  for (let i = 0; i < heard.length; i++) {
+    if (i) h.advance(900);
+    assert.equal(h.keys[heard[i]].classList.values.has('guide-lit'), true);
+    assert.equal(node('guideHeard').children[i].classList.values.has('guide-lit'), true);
+  }
+  h.advance(1500);
+  assert.equal(node('dinTutorial').dataset.demoPhase, 'answer');
+  for (let i = 0; i < shown.length; i++) {
+    if (i) h.advance(900);
+    assert.equal(h.keys[shown[i]].classList.values.has('guide-lit'), true, 'keyboard must light the required response order');
+    assert.equal(node('guideExpected').children[i].classList.values.has('guide-lit'), true);
+  }
+  click('guideReplay');
+  h.advance(400);
+  assert.equal(node('dinTutorial').dataset.demoPhase, 'heard');
+  assert.equal(h.keys[2].classList.values.has('guide-lit'), true);
   assert.equal(node('guideResult').hidden, false, 'every condition shows both heard and entered examples');
   assert.match(node('guideTitle').textContent, new RegExp(h.ctx.dir === 'backward' ? 'guideBackwardTitle' : 'guideForwardTitle'));
   if (h.ctx.dir === 'backward') {
@@ -50,6 +88,8 @@ for (const condition of ['2f', '2b', '3f', '3b', '5f']) {
     assert.equal(node('guideExpected').children.map(child => child.textContent).join(''), condition === '3b' ? '472' : '72');
   }
   click('guideNext');
+  assert.equal(h.timers.size, 0, 'navigation cancels the demonstration timers');
+  assert.ok(h.keys.every(key => !key.disabled));
   node('guideKeypad').handlers.click({ target: { closest: () => ({ id: 'guideCheck', dataset: {} }) } });
   assert.match(node('guideFeedback').textContent, /guideIncomplete/);
   digit('0');

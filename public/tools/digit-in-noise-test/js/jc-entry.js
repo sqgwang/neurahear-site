@@ -3,30 +3,40 @@
   const storage = window.dinStorage;
   const el = id => document.getElementById(id);
   const message = text => { el('jcStatus').textContent = text; };
-  const unfinished = () => {
-    const saved = project.read('din_session');
-    const resultRecord = saved && project.read('idin_result_upload_v1:' + saved.sessionId);
-    return !!(storage.getItem('din_session') || storage.getItem('userInfo')) && (!project.complete(saved) || resultRecord?.status !== 'saved');
-  };
-  const refresh = () => {
-    const pending = unfinished();
-    const prepared = project.calibration();
-    el('jcNext').disabled = !prepared || pending;
-    el('jcResume').hidden = !pending;
-    el('jcResume').textContent = project.complete(project.read('din_session')) ? '儲存上次測試結果' : '繼續上次測試';
-    message(pending ? '有上次測試尚未完成或上傳。請繼續測試，或由工作人員在下方暫存後開始新測試。'
-      : !prepared ? '請先由工作人員完成設備聲音檢查。' : '');
-  };
-  window.jcEntry = { unfinished, refresh };
-  refresh();
-  el('jcResume').addEventListener('click', () => {
-    if (!project.validUser(project.read('userInfo'))) {
-      message('上次測試資料不完整，請由工作人員先暫存並下載備份，再開始新測試。'); return;
+  let entryReady = false;
+  const prepareEntry = () => {
+    entryReady = false;
+    el('jcNext').disabled = true;
+    try {
+      window.jcCompleted.prepareEntry();
+      ['jcId', 'birthYear', 'birthMonth', 'birthDay'].forEach(id => { el(id).value = ''; });
+      entryReady = true;
+      el('jcNext').disabled = !project.calibration();
+      message(project.calibration() ? '' : '請先由工作人員完成設備聲音檢查。');
+      const pending = window.jcCompleted.pending();
+      el('jcCompleted').hidden = !pending.length;
+      el('jcCompletedList').replaceChildren();
+      for (const row of pending) {
+        let user = null;
+        try { user = JSON.parse(row.snapshot.userInfo); } catch { /* Keep the result available for staff. */ }
+        const button = document.createElement('button');
+        button.type = 'button'; button.className = 'secondary';
+        button.textContent = `處理已完成結果：${user?.pid || row.id}`;
+        button.addEventListener('click', () => {
+          try { window.jcCompleted.restore(row.id); }
+          catch { message('未能開啟結果，請通知工作人員。原有完整結果仍保留。'); }
+        });
+        el('jcCompletedList').appendChild(button);
+      }
+    } catch {
+      message('未能保留已完成的結果。請通知工作人員檢查瀏覽器儲存空間，勿清除瀏覽器資料。');
     }
-    location.href = project.pageURL(project.complete(project.read('din_session')) ? 'results.html' : 'test.html');
-  });
+  };
+  prepareEntry();
+  window.addEventListener('pageshow', event => { if (event.persisted) prepareEntry(); });
   el('jcForm').addEventListener('submit', event => {
     event.preventDefault();
+    if (!entryReady) return;
     const pid = el('jcId').value.trim();
     const year = el('birthYear').value.trim();
     const month = el('birthMonth').value.trim();
@@ -38,22 +48,18 @@
     }
     const calibration = project.calibration();
     if (!calibration) { message('請先由工作人員完成設備聲音檢查。'); return; }
-    if (unfinished()) {
-      el('jcResume').hidden = false;
-      message('此瀏覽器有尚未完成或儲存的測試，請先繼續上次測試，或請工作人員協助。');
-      el('jcResume').focus(); return;
-    }
     el('jcNext').disabled = true;
     try {
+      window.jcCompleted.prepareEntry();
       const userInfo = {
         pid, dateOfBirth, projectId: 'jc-hearing-care', projectProtocolVersion: project.version,
+        sessionPolicy: 'complete_only_single_sitting',
         stimLang: 'cantonese', testConditions: ['3f', '3b'], conditionOrderOriginal: ['3f', '3b'],
         randomizeConditions: false, conditionOrderMode: 'project_fixed_forward_then_backward',
         conditionOrderGeneratedAt: new Date().toISOString(), calibration
       };
       storage.setItem('userInfo', JSON.stringify(userInfo));
       storage.setItem('din_calibration', JSON.stringify(calibration));
-      storage.removeItem('din_session');
       location.href = project.pageURL('test.html');
     } catch {
       message('未能在此瀏覽器儲存資料，請通知工作人員。');

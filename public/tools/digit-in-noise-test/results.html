@@ -4,8 +4,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <title data-i18n="resultsTitle2">Results</title>
-  <link rel="stylesheet" href="css/jc.css?v=idin-20261209-jc-recovery-1">
-  <script src="js/jc-project.js?v=idin-20261209-jc-recovery-1"></script>
+  <link rel="stylesheet" href="css/jc.css?v=idin-20261209-jc-fresh-1">
+  <script src="js/jc-project.js?v=idin-20261209-jc-fresh-1"></script>
   <link rel="stylesheet" href="css/styles.css?v=idin-20260907-guide-1" />
   <link rel="stylesheet" href="css/participant.css?v=idin-20260907-guide-1">
 </head>
@@ -333,6 +333,7 @@
 
     async function uploadRecord(record) {
       if (window.dinProject && !window.jcResults) return record;
+      if (window.dinProject && !window.dinProject.complete({ formalIdx: record?.payload?.meta?.formalIdx, trials: record?.payload?.trials })) return record;
       if (record?.status === 'uploading' && uploadRecord.inFlight) return record;
       if (window.jcResults && record?.status !== 'saved' && !window.jcResults.canUpload(record)) {
         renderUploadState(record);

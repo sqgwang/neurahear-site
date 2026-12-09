@@ -22,6 +22,7 @@ async function runCondition(condition, project = false) {
   };
   const context = vm.createContext({
     console, Date, Math, Promise, setTimeout, clearTimeout, URLSearchParams, Intl,
+    addEventListener() {},
     localStorage: {
       getItem: key => storage.get(key) || null,
       setItem: (key, value) => storage.set(key, String(value))
@@ -137,7 +138,7 @@ async function runCondition(condition, project = false) {
   console.log('PASS mixed condition order, guidance gate, no tutorial trial records, unchanged per-condition SRT');
   const jc = await runCondition(['3f', '3b'], true);
   assert.deepEqual(Array.from(jc.offered), ['3f', '3b']);
-  assert.equal(jc.destination, 'results.html?v=idin-20261209-jc-recovery-1&project=jc');
+  assert.equal(jc.destination, 'results.html?v=idin-20261209-jc-fresh-1&project=jc');
   assert.equal(jc.fixedNoiseGain, 1);
   assert.equal(jc.userInfo.dateOfBirth, '1950-02-28');
   assert.equal(jc.trials.filter(trial => !trial.practice).length, 48);
