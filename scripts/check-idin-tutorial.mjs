@@ -73,6 +73,13 @@ for (const condition of ['2f', '2b', '3f', '3b', '5f']) {
   const { environment: e, node, click, digit } = h;
   e.dinTutorial.offer();
   assert.equal(e.dinTutorial.isOpen(), true);
+  assert.equal(node('dinStartChoice').open, true);
+  assert.equal(node('dinTutorial').open, false, 'offering guidance must not start the tutorial');
+  assert.equal(h.audioCalls.length, 0, 'choice screen must remain silent');
+  assert.equal(h.plays(), 0);
+  click('chooseTutorial');
+  assert.equal(node('dinStartChoice').open, false);
+  assert.equal(node('dinTutorial').open, true);
   assert.equal(node('guideHeard').children.length, h.ctx.nDigits);
   assert.equal(node('guideKeypad').hidden, false);
   assert.ok(h.keys.every(key => key.disabled), 'demonstration keypad cannot accept answers');
@@ -157,6 +164,8 @@ for (const condition of ['2f', '2b', '3f', '3b', '5f']) {
   h.ctx.seen = false;
   h.ctx.firstCondition = false;
   e.dinTutorial.offer();
+  assert.equal(node('dinStartChoice').open, true, 'each new condition offers a choice');
+  click('chooseTutorial');
   assert.equal(node('dinTutorial').dataset.step, '0');
   click('guideNext');
   assert.equal(h.plays(), 1, 'every later condition must include the input exercise');
@@ -193,6 +202,10 @@ for (const language of ['english', 'mandarin', 'cantonese']) {
   const incorrect = expected.slice().reverse();
   h.ctx.firstCondition = false;
   h.environment.dinTutorial.offer();
+  assert.equal(h.node('dinStartChoice').open, true);
+  assert.ok(h.node('choiceCondition').textContent.includes(String(h.ctx.nDigits)));
+  assert.notEqual(h.node('chooseTest').textContent, 'guideChooseTest');
+  h.click('chooseTutorial');
   assert.equal(h.node('dinTutorial').dataset.step, '0');
   assert.match(h.node('guideText').textContent, rule);
   assert.ok(h.node('guideTitle').textContent.includes(String(h.ctx.nDigits)));
@@ -224,9 +237,8 @@ for (const language of ['english', 'mandarin', 'cantonese']) {
 
 const blocked = harness('3b', undefined, false);
 blocked.environment.dinTutorial.offer();
-assert.equal(blocked.audioCalls.length, 0, 'blocked autoplay requires an explicit user gesture');
-assert.match(blocked.node('guideDemoPhase').textContent, /guideAudioPrompt/);
-blocked.click('guideReplay');
+assert.equal(blocked.audioCalls.length, 0, 'the choice screen never starts audio');
+blocked.click('chooseTutorial');
 assert.equal(blocked.audioCalls.length, 1);
 blocked.click('guideSkip');
 await Promise.resolve();
@@ -239,6 +251,7 @@ console.log('PASS audio gesture fallback and skip cancellation');
 const failed = harness('3b');
 failed.environment.dinTutorialAudio.play = async () => { throw new Error('Playback unavailable'); };
 failed.environment.dinTutorial.offer();
+failed.click('chooseTutorial');
 await new Promise(setImmediate);
 assert.match(failed.node('guideDemoPhase').textContent, /guideAudioError/);
 assert.match(failed.node('guideReplay').textContent, /guidePlayAudio/);
@@ -249,3 +262,23 @@ assert.ok(failed.keys.every(key => !key.disabled), 'failed audio must not trap t
 assert.match(failed.node('guideDemoPhase').textContent, /guideAudioError/);
 assert.equal(failed.plays(), 0);
 console.log('PASS failed playback has a retry prompt and never runs a silent demonstration');
+
+for (const condition of ['2f', '2b', '3f', '3b', '5f']) {
+  const h = harness(condition);
+  h.environment.dinTutorial.offer();
+  h.environment.dinTutorial.offer();
+  let prevented = false;
+  h.node('dinStartChoice').handlers.cancel({ preventDefault() { prevented = true; } });
+  assert.equal(prevented, true, 'Escape must not accidentally bypass the start choice');
+  assert.equal(h.environment.dinTutorial.isOpen(), true, 'choice blocks scored input/playback');
+  h.click('chooseTest');
+  h.click('chooseTest');
+  h.click('chooseTutorial');
+  assert.equal(h.plays(), 1, 'direct start is a single call to the existing practice/test flow');
+  assert.equal(h.environment.dinTutorial.isOpen(), false);
+  assert.equal(h.node('dinTutorial').open, false);
+  assert.equal(h.audioCalls.length, 0);
+  assert.deepEqual(h.records, ['skipped']);
+  assert.equal(h.timers.size, 0);
+  console.log('PASS tutorial choice and duplicate-safe direct start:', condition);
+}

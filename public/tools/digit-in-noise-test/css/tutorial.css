@@ -2,6 +2,11 @@
 .tutorial-link:disabled { color: #56615c; text-decoration: none; }
 .tutorial { box-sizing: border-box; width: min(600px, calc(100% - 24px)); max-width: calc(100% - 24px); max-height: calc(100dvh - 24px); padding: 24px; border: 1px solid #b9c6bf; border-radius: 8px; background: #fff; color: #171b1a; overflow-y: auto; overscroll-behavior: contain; }
 .tutorial::backdrop { background: rgb(18 28 23 / 55%); }
+.start-choice #choiceCondition { font-weight: 700; color: #175950; }
+.start-choice #choiceTitle:focus { outline: none; }
+.start-choice #choicePracticeNote { color: #48534f; }
+.choice-actions { display: grid; gap: 16px; margin-top: 24px; }
+.choice-actions button { width: 100%; min-height: 64px; padding: 12px 16px; font: inherit; font-size: 22px; line-height: 1.4; }
 body:has(.tutorial[open]) { overflow: hidden; }
 .tutorial [hidden] { display: none !important; }
 .guide-top { position: sticky; top: -24px; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 18px; color: #48534f; background: #fff; }

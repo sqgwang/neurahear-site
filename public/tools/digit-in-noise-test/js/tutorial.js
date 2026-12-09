@@ -3,6 +3,7 @@
   const dialog = document.getElementById('dinTutorial');
   if (!dialog) return;
   const el = id => document.getElementById(id);
+  const choice = el('dinStartChoice');
   let context;
   let step = 0;
   let answer = '';
@@ -85,7 +86,7 @@
     el('guideFeedback').textContent = t(demoBusy ? 'guideWatchFirst' : feedback || 'guideTryHint', { answer: expected().split('').join(' '), heard: digits().join(' '), count: context.nDigits });
     el('guideFeedback').dataset.tone = feedback ? 'warning' : '';
   };
-  const render = (focus = true) => {
+  const render = (focus = true, playOnOpen = false) => {
     stopDemo();
     dialog.dataset.step = String(step);
     el('guideStep').textContent = t('guideStep', { step: step + 1 });
@@ -120,15 +121,15 @@
     if (step === 1) renderAnswer();
     if (step < 2) {
       el('guideDemoPhase').textContent = t('guideAudioPrompt');
-      if (step === 1 || window.dinTutorialAudio?.ready()) demo();
+      if (playOnOpen || step === 1 || window.dinTutorialAudio?.ready()) demo();
     }
     if (focus) {
       dialog.scrollTop = 0;
       el('guideTitle').focus({ preventScroll: true });
     }
   };
-  const open = (isReview = false) => {
-    if (dialog.open || !['ready', 'error'].includes(window.dinUI?.stage)) return;
+  const open = (isReview = false, playOnOpen = false) => {
+    if (dialog.open || choice?.open || !['ready', 'error'].includes(window.dinUI?.stage)) return;
     context = window.getDinGuidanceContext();
     if (!context) return;
     review = isReview;
@@ -137,7 +138,7 @@
     answer = '';
     feedback = '';
     dialog.showModal();
-    render();
+    render(true, playOnOpen);
   };
   const close = (action, start = false) => {
     if (!dialog.open) return;
@@ -193,7 +194,31 @@
     else if (event.key === 'Enter' && event.target.tagName !== 'BUTTON') { event.preventDefault(); check(); }
   });
   el('reviewTutorial').addEventListener('click', () => open(true));
-  document.addEventListener('uiLanguageChanged', () => { if (dialog.open) render(false); });
+  const renderChoice = () => {
+    const current = window.getDinGuidanceContext();
+    if (!current) return;
+    el('choiceTitle').textContent = t('guideChoiceTitle');
+    el('choiceCondition').textContent = t(current.dir === 'backward' ? 'guideBackwardTitle' : 'guideForwardTitle', { count: current.nDigits });
+    el('choicePracticeNote').textContent = t('guideChoiceNote');
+    el('chooseTutorial').textContent = t('guideChooseTutorial');
+    el('chooseTest').textContent = t('guideChooseTest');
+  };
+  el('chooseTutorial')?.addEventListener('click', () => {
+    if (!choice.open || !['ready', 'error'].includes(window.dinUI?.stage)) return;
+    choice.close();
+    open(false, true);
+  });
+  el('chooseTest')?.addEventListener('click', () => {
+    if (!choice.open || !['ready', 'error'].includes(window.dinUI?.stage)) return;
+    choice.close();
+    window.recordDinGuidance('skipped');
+    window.startTrialPlay();
+  });
+  choice?.addEventListener('cancel', event => event.preventDefault());
+  document.addEventListener('uiLanguageChanged', () => {
+    if (dialog.open) render(false);
+    if (choice?.open) renderChoice();
+  });
   window.addEventListener('pagehide', () => {
     stopDemo(); setDemoBusy(false);
     if (dialog.open) {
@@ -209,10 +234,16 @@
     }
   });
   window.dinTutorial = {
-    isOpen: () => dialog.open,
+    isOpen: () => dialog.open || !!choice?.open,
     offer: () => {
       const current = window.getDinGuidanceContext();
-      if (current && !current.seen && !current.started) open();
+      if (current && !current.seen && !current.started && !dialog.open && !choice?.open
+        && ['ready', 'error'].includes(window.dinUI?.stage)) {
+        if (!choice) { open(); return; }
+        renderChoice();
+        choice.showModal();
+        el('choiceTitle').focus({ preventScroll: true });
+      }
     }
   };
 })();

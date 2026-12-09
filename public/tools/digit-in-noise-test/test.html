@@ -8,7 +8,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <link rel="stylesheet" href="css/styles.css?v=idin-20260907-guide-1" />
   <link rel="stylesheet" href="css/participant.css?v=idin-20261209-not-heard-1">
-  <link rel="stylesheet" href="css/tutorial.css?v=idin-20261209-audio-guide-1">
+  <link rel="stylesheet" href="css/tutorial.css?v=idin-20261209-start-choice-1">
 </head>
 <body>
   <header class="topbar">
@@ -87,6 +87,16 @@
     </div>
   </main>
 
+  <dialog id="dinStartChoice" class="tutorial start-choice" aria-labelledby="choiceTitle" aria-describedby="choiceCondition choicePracticeNote">
+    <h2 id="choiceTitle" tabindex="-1" data-i18n="guideChoiceTitle">How would you like to begin?</h2>
+    <p id="choiceCondition"></p>
+    <p id="choicePracticeNote" data-i18n="guideChoiceNote">Both options include 3 practice trials before the test.</p>
+    <div class="choice-actions">
+      <button id="chooseTutorial" type="button" class="primary" data-i18n="guideChooseTutorial">Start tutorial</button>
+      <button id="chooseTest" type="button" class="secondary" data-i18n="guideChooseTest">Start test directly (with practice)</button>
+    </div>
+  </dialog>
+
   <dialog id="dinTutorial" class="tutorial" aria-labelledby="guideTitle" aria-describedby="guideText">
     <div class="guide-top">
       <span id="guideStep"></span>
@@ -124,10 +134,10 @@
     </div>
   </dialog>
 
-  <script src="js/i18n.js?v=idin-20261209-not-heard-1"></script>
+  <script src="js/i18n.js?v=idin-20261209-start-choice-1"></script>
   <script src="js/app.js?v=idin-20261209-not-heard-1"></script>
   <script src="js/tutorial-audio.js?v=idin-20261209-audio-guide-1"></script>
-  <script src="js/tutorial.js?v=idin-20261209-audio-guide-1"></script>
+  <script src="js/tutorial.js?v=idin-20261209-start-choice-1"></script>
   <script>
     document.addEventListener('DOMContentLoaded', async () => {
       const sel = document.getElementById('uiLang');

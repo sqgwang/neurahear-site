@@ -61,7 +61,7 @@ for (const page of ['index', 'info', 'calibrate', 'test', 'results']) {
   const select = html.match(/<select\b[^>]*\bid="uiLang"[^>]*>([\s\S]*?)<\/select>/)[1];
   const options = [...select.matchAll(/<option\b[^>]*value="([^"]+)"/g)].map(match => match[1]);
   assert.deepEqual(options, ['english', 'mandarin', 'cantonese'], page);
-  assert.ok(html.includes('js/i18n.js?v=' + (page === 'test' ? 'idin-20261209-not-heard-1' : 'idin-20261209-jc-1')), page);
+  assert.ok(html.includes('js/i18n.js?v=' + (page === 'test' ? 'idin-20261209-start-choice-1' : 'idin-20261209-jc-1')), page);
   assert.ok(html.includes('js/app.js?v=' + (page === 'test' ? 'idin-20261209-not-heard-1' : 'idin-20261209-jc-1')), page);
   for (const match of html.matchAll(/location\.href\s*=\s*'([^']+)'/g)) {
     assert.ok(match[1].endsWith('.html?v=idin-20261209-jc-1'), page + ': ' + match[1]);
@@ -73,7 +73,7 @@ for (const page of ['index', 'info', 'calibrate', 'test', 'results']) {
 
 // Exercise result-status language changes without running upload or touching a server.
 const resultsHTML = fs.readFileSync(root + 'results.html', 'utf8');
-assert.ok(fs.readFileSync(root + 'test.html', 'utf8').includes('js/tutorial.js?v=idin-20261209-audio-guide-1'));
+assert.ok(fs.readFileSync(root + 'test.html', 'utf8').includes('js/tutorial.js?v=idin-20261209-start-choice-1'));
 for (const script of resultsHTML.matchAll(/<script>([\s\S]*?)<\/script>/g)) vm.runInContext(script[1], context);
 for (const id of ['uploadPanel', 'uploadBadge', 'retryUpload']) nodes.set(id, { dataset: {}, style: {} });
 vm.runInContext("currentUploadRecord = { status: 'saved', serverId: 'QA', attemptCount: 1 };", context);
