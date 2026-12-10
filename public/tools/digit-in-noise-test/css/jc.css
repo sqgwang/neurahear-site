@@ -37,6 +37,9 @@ html[data-project="jc"] #jcCompletion { padding: 16px 0; }
 .jc-result-id { margin: 0 0 20px; font-size: 20px; overflow-wrap: anywhere; }
 .jc-srt-values { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin: 0; }
 .jc-srt-values > div { min-width: 0; }
+.jc-srt-summary[data-single="true"] .jc-srt-values { grid-template-columns: minmax(0, 1fr); }
+.jc-condition-selection { margin-top: 12px; padding-bottom: 0; }
+.jc-condition-selection .note { margin: 8px 0 0; }
 .jc-srt-values dt { font-size: 20px; font-weight: 700; line-height: 1.4; }
 .jc-srt-values dt span { display: block; font-size: 18px; font-weight: 400; color: #48534f; }
 .jc-srt-values dd { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 12px 0 0; }

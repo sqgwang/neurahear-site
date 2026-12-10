@@ -170,6 +170,16 @@ async function runCondition(condition, project = false, notHeard = false) {
   assert.equal(jc.result.condResults['3f'].SRT, -1);
   assert.equal(jc.result.condResults['3b'].SRT, -1);
   console.log('PASS JC full protocol: Cantonese 3f then 3b, 48 formal trials, unity gain, DOB and isolated storage');
+  for (const selected of ['3f', '3b']) {
+    const single = await runCondition([selected], true);
+    assert.deepEqual(Array.from(single.offered), [selected]);
+    assert.equal(single.trials.filter(trial => !trial.practice).length, 24);
+    assert.equal(single.result.condResults[selected].SRT, -1);
+    assert.equal(single.result.summary.SRT3b_3, null);
+    assert.equal(single.fixedNoiseGain, 1);
+    assert.equal(single.destination, jc.destination);
+  }
+  console.log('PASS JC single forward/backward: guidance, practice, 24 formal trials and unchanged SRT calculation');
   const jcNotHeard = await runCondition(['3f', '3b'], true, true);
   assert.equal(jcNotHeard.trials.filter(trial => !trial.practice).length, 48);
   assert.equal(jcNotHeard.trials.filter(trial => !trial.practice && trial.responseType === 'not_heard').length, 24);

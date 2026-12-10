@@ -36,27 +36,36 @@
       && record?.stimLang === 'cantonese' && record?.protocolVersion === version
       && Number.isFinite(Date.parse(record.confirmedAt)) ? record : null;
   };
+  const validConditions = value => ['["3f"]', '["3b"]', '["3f","3b"]'].includes(JSON.stringify(value));
+  // Missing selection metadata belongs to the original two-condition protocol.
+  const selectedConditions = (...candidates) => {
+    const selections = candidates.filter(value => value !== undefined);
+    if (!selections.length) return ['3f', '3b'];
+    if (!selections.every(value => validConditions(value) && JSON.stringify(value) === JSON.stringify(selections[0]))) return [];
+    return selections[0].slice();
+  };
   const validUser = user => !!user && typeof user.pid === 'string' && !!user.pid.trim()
     && user.projectId === 'jc-hearing-care' && validBirthDate(user.dateOfBirth)
-    && user.stimLang === 'cantonese' && JSON.stringify(user.testConditions) === '["3f","3b"]'
+    && user.stimLang === 'cantonese' && validConditions(user.testConditions)
     && user.calibration?.fixedNoiseGain === 1 && user.calibration?.protocolVersion === version;
-  const complete = session => {
+  const complete = (session, user) => {
     if (!Array.isArray(session?.trials)) return false;
+    const conditions = selectedConditions(session.conditionOrder, session.userInfo?.testConditions, user?.testConditions);
     const formal = session.trials.filter(trial => trial?.practice === false);
-    return formal.length === 48 && ['3f', '3b'].every(id => session?.formalIdx?.[id] === 24
+    return conditions.length > 0 && formal.length === 24 * conditions.length && conditions.every(id => session?.formalIdx?.[id] === 24
       && formal.filter(trial => trial.condition === id).length === 24);
   };
   const previousAttempt = read('din_session');
-  const interrupted = !!previousAttempt && !complete(previousAttempt);
+  const interrupted = !!previousAttempt && !complete(previousAttempt, read('userInfo'));
   window.dinStorage = storage;
-  window.dinProject = { prefix, version, read, pageURL, today, validBirthDate, calibration, validUser, complete };
+  window.dinProject = { prefix, version, read, pageURL, today, validBirthDate, calibration, validUser, validConditions, selectedConditions, complete };
   window.prepareJcTest = async () => {
     if (interrupted) { location.href = pageURL('jc.html'); return; }
     if (!validUser(read('userInfo')) || !calibration()) {
       location.href = pageURL('jc.html');
       return;
     }
-    if (complete(read('din_session'))) { location.href = pageURL('results.html'); return; }
+    if (complete(read('din_session'), read('userInfo'))) { location.href = pageURL('results.html'); return; }
     const play = document.getElementById('playTrial');
     const review = document.getElementById('reviewTutorial');
     const status = document.getElementById('statusMsg');

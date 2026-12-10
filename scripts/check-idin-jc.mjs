@@ -57,6 +57,9 @@ assert.equal(storage.getItem('userInfo'), null);
 const ready = harness();
 const calibration = prepare(ready);
 ready.run('js/jc-entry.js');
+assert.equal(ready.node('jcSelect3f').checked, true, 'default is forward only');
+assert.equal(ready.node('jcSelect3b').checked, false);
+ready.node('jcSelect3b').checked = true;
 fill(ready, ['1950', '2', '30']);
 assert.equal(ready.context.location.href, '');
 fill(ready);
@@ -71,7 +74,7 @@ assert.equal(ready.store.get('userInfo'), '{"pid":"RESEARCH"}');
 assert.equal(ready.context.dinProject.validUser({ ...user, stimLang: 'mandarin' }), false);
 assert.equal(ready.context.dinProject.validUser({ ...user, testConditions: ['3b', '3f'] }), false);
 
-const formalTrials = () => ['3f','3b'].flatMap(condition => Array.from({length:24}, (_,i) => ({
+const formalTrials = (conditions = ['3f','3b']) => conditions.flatMap(condition => Array.from({length:24}, (_,i) => ({
   condition, practice:false, language:'cantonese', trialIndexInCond:i
 })));
 for (const complete of [false, true]) {
@@ -105,6 +108,41 @@ assert.equal(p.complete({...countsOnly,trials:formalTrials().slice(0,47)}),false
 assert.equal(p.complete({...countsOnly,trials:formalTrials()}),true);
 assert.equal(p.complete({...countsOnly,trials:{}}),false);
 assert.equal(p.complete({...countsOnly,trials:[...formalTrials(),{practice:false,condition:'2f'}]}),false);
+for (const chosen of [['3f'], ['3b'], ['3f','3b']]) {
+  const single = harness(); prepare(single); single.run('js/jc-entry.js');
+  single.node('jcSelect3f').checked = chosen.includes('3f');
+  single.node('jcSelect3b').checked = chosen.includes('3b');
+  fill(single);
+  const participant = single.context.dinProject.read('userInfo');
+  assert.deepEqual(Array.from(participant.testConditions), chosen);
+  assert.equal(single.context.dinProject.validUser(participant), true);
+  const completed = {sessionId:'selected-test', conditionOrder:chosen, userInfo:participant,
+    formalIdx:Object.fromEntries(chosen.map(id=>[id,24])), trials:formalTrials(chosen)};
+  assert.equal(p.complete(completed), true);
+  assert.equal(p.complete({...completed,trials:completed.trials.slice(0,-1)}), false);
+  assert.equal(p.complete({...completed,conditionOrder:[]}), false);
+  if (chosen.length === 1) {
+    assert.equal(p.complete({...completed,userInfo:{testConditions:['3f','3b']}}), false, 'partial dual test cannot become a single test');
+    assert.equal(p.complete({formalIdx:completed.formalIdx,trials:completed.trials}), false, 'legacy records default to both, never single');
+  }
+  single.context.dinStorage.setItem('din_session',JSON.stringify(completed));
+  single.run('js/jc-entry.js');
+  assert.equal(single.context.jcCompleted.pending().length,1);
+  assert.equal(single.node('jcSelect3f').checked,true,'next participant defaults to forward');
+  assert.equal(single.node('jcSelect3b').checked,false);
+  assert.equal(single.context.jcCompleted.restore('selected-test'),true);
+  assert.deepEqual(Array.from(single.context.dinProject.read('userInfo').testConditions),chosen);
+}
+const empty = harness(); prepare(empty); empty.run('js/jc-entry.js');
+empty.node('jcSelect3f').checked = false;
+fill(empty);
+assert.equal(empty.context.location.href,'');
+assert.equal(empty.context.dinProject.read('userInfo'),null);
+assert.match(empty.node('jcStatus').textContent,/至少/);
+empty.node('jcSelect3b').checked = true;
+empty.node('jcSelect3b').handlers.change();
+assert.equal(empty.node('jcStatus').textContent,'');
+for (const invalid of [[],['3b','3f'],['3f','3f'],['2f'],null]) assert.equal(p.validConditions(invalid),false);
 const interrupted = harness(); prepare(interrupted);
 interrupted.context.dinStorage.setItem('userInfo',JSON.stringify(user));
 interrupted.context.dinStorage.setItem('din_session',JSON.stringify({sessionId:'interrupted',trials:formalTrials().slice(0,3)}));
@@ -216,6 +254,43 @@ for (const [forward, backward, difference, expected] of [
   assert.equal(JSON.stringify(record),original,'result display must not alter persisted/uploaded values');
 }
 const researchDisplay = harness(false); researchDisplay.run('js/jc-results.js');
+for (const cond of ['3f','3b']) {
+  const single = harness(); prepare(single); single.run('js/jc-entry.js');
+  single.node('jcSelect3f').checked = cond === '3f';
+  single.node('jcSelect3b').checked = cond === '3b';
+  fill(single);
+  const participant = single.context.dinProject.read('userInfo');
+  const session = {sessionId:'single-'+cond,conditionOrder:[cond],userInfo:participant,
+    formalIdx:{[cond]:24},trials:formalTrials([cond])};
+  single.context.dinStorage.setItem('din_session',JSON.stringify(session));
+  single.context.t = key=>key;
+  single.context.navigator = {userAgent:'LOCAL-QA'};
+  single.context.finalizeAndGetResults = ()=>({summary:{},condResults:{[cond]:{SRT:-9}},trials:session.trials});
+  single.run('js/jc-results.js');
+  for (const script of results.matchAll(/<script>([\s\S]*?)<\/script>/g)) vm.runInContext(script[1],single.context);
+  let uploaded;
+  single.context.fetch = async (_url,options)=>{
+    uploaded = JSON.parse(options.body);
+    return {ok:true,status:200,text:async()=>JSON.stringify({ok:true,id:'LOCAL-ONLY'})};
+  };
+  await vm.runInContext('uploadRecord(ensureUploadRecord(null,collectResults().payload))',single.context);
+  assert.equal(uploaded,undefined);
+  assert.equal(single.node('jcSrtForwardRow').hidden,cond !== '3f');
+  assert.equal(single.node('jcSrtBackwardRow').hidden,cond !== '3b');
+  assert.equal(single.node('jcSrtDifferenceRow').hidden,true);
+  const other = cond === '3f' ? '3b' : '3f';
+  assert.equal(single.node(`jc${other}Completion`).hidden,true);
+  vm.runInContext('jcResults.init(() => currentUploadRecord,writeUploadRecord,renderUploadState)',single.context);
+  single.node(`jc${cond}Independent`).checked = true;
+  single.node(`jc${cond}Independent`).handlers.change();
+  assert.equal(single.node('retryUpload').disabled,false);
+  await vm.runInContext('uploadRecord(currentUploadRecord)',single.context);
+  assert.deepEqual(uploaded.meta.conditionOrder,[cond]);
+  assert.deepEqual(uploaded.meta.completionMode,{[cond]:'independent'});
+  assert.equal(uploaded.trials.length,24);
+  assert.equal(single.node('returnHome').disabled,false);
+}
+console.log('PASS JC selection, single-condition result display, completion mode and manual upload');
 assert.equal(researchDisplay.context.jcResults,undefined,'research result tables remain unchanged');
 console.log('PASS JC SRT summary before/after upload, backward-minus-forward sign, zero/missing values and persisted-payload isolation');
 

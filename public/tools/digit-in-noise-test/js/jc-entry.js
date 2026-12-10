@@ -3,6 +3,7 @@
   const storage = window.dinStorage;
   const el = id => document.getElementById(id);
   const message = text => { el('jcStatus').textContent = text; };
+  const selectionMessage = '請至少勾選一項測試：順序或倒序。';
   let entryReady = false;
   const prepareEntry = () => {
     entryReady = false;
@@ -10,6 +11,8 @@
     try {
       window.jcCompleted.prepareEntry();
       ['jcId', 'birthYear', 'birthMonth', 'birthDay'].forEach(id => { el(id).value = ''; });
+      el('jcSelect3f').checked = true;
+      el('jcSelect3b').checked = false;
       entryReady = true;
       el('jcNext').disabled = !project.calibration();
       message(project.calibration() ? '' : '請先由工作人員完成設備聲音檢查。');
@@ -33,6 +36,9 @@
     }
   };
   prepareEntry();
+  ['3f', '3b'].forEach(id => el('jcSelect' + id).addEventListener('change', () => {
+    if (el('jcStatus').textContent === selectionMessage && (el('jcSelect3f').checked || el('jcSelect3b').checked)) message('');
+  }));
   window.addEventListener('pageshow', event => { if (event.persisted) prepareEntry(); });
   el('jcForm').addEventListener('submit', event => {
     event.preventDefault();
@@ -48,13 +54,15 @@
     }
     const calibration = project.calibration();
     if (!calibration) { message('請先由工作人員完成設備聲音檢查。'); return; }
+    const testConditions = ['3f', '3b'].filter(id => el('jcSelect' + id).checked);
+    if (!testConditions.length) { message(selectionMessage); el('jcSelect3f').focus(); return; }
     el('jcNext').disabled = true;
     try {
       window.jcCompleted.prepareEntry();
       const userInfo = {
         pid, dateOfBirth, projectId: 'jc-hearing-care', projectProtocolVersion: project.version,
         sessionPolicy: 'complete_only_single_sitting',
-        stimLang: 'cantonese', testConditions: ['3f', '3b'], conditionOrderOriginal: ['3f', '3b'],
+        stimLang: 'cantonese', testConditions, conditionOrderOriginal: testConditions.slice(),
         randomizeConditions: false, conditionOrderMode: 'project_fixed_forward_then_backward',
         conditionOrderGeneratedAt: new Date().toISOString(), calibration
       };

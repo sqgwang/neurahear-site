@@ -3,7 +3,8 @@
   const el = id => document.getElementById(id);
   const conditions = ['3f', '3b'];
   const options = { Independent: 'independent', Assisted: 'staff_assisted' };
-  const valid = record => conditions.every(cond => Object.values(options).includes(record?.payload?.meta?.completionMode?.[cond]));
+  const selected = payload => window.dinProject.selectedConditions(payload?.meta?.conditionOrder, payload?.userInfo?.testConditions);
+  const valid = record => selected(record?.payload).length > 0 && selected(record?.payload).every(cond => Object.values(options).includes(record?.payload?.meta?.completionMode?.[cond]));
   const canUpload = record => valid(record) || (record?.attemptCount > 0 && !record.payload.meta?.completionMode);
   const formatSrt = (value, signed = false) => {
     if (!Number.isFinite(value)) return '—';
@@ -14,6 +15,11 @@
   const renderSrt = payload => {
     const section = el('jcSrtSummary');
     if (!section) return;
+    const chosen = selected(payload);
+    el('jcSrtForwardRow').hidden = !chosen.includes('3f');
+    el('jcSrtBackwardRow').hidden = !chosen.includes('3b');
+    el('jcSrtDifferenceRow').hidden = chosen.length !== 2;
+    section.dataset.single = String(chosen.length === 1);
     const conditions = Array.isArray(payload.perCondition) ? payload.perCondition : [];
     el('jcResultId').textContent = payload.participantId || payload.userInfo?.pid || '—';
     el('jcSrtForward').textContent = formatSrt(conditions.find(row => row?.condition === '3f')?.SRT);
@@ -27,10 +33,12 @@
     el('jcCompletion').hidden = false;
     const locked = record.status === 'saved' || record.attemptCount > 0;
     for (const cond of conditions) {
+      const included = selected(record.payload).includes(cond);
+      el(`jc${cond}Completion`).hidden = !included;
       for (const [suffix, value] of Object.entries(options)) {
         const input = el(`jc${cond}${suffix}`);
         input.checked = record.payload.meta?.completionMode?.[cond] === value;
-        input.disabled = locked;
+        input.disabled = locked || !included;
       }
     }
     const button = el('retryUpload');
@@ -40,7 +48,7 @@
     button.disabled = !canUpload(record) || record.status === 'uploading';
     el('jcCompletionStatus').textContent = locked
       ? (valid(record) ? '完成方式已確認。' : '這份舊記錄沒有填寫完成方式。')
-      : valid(record) ? '兩項已勾選。請按「上傳結果」。' : '請分別勾選順序及倒序測試的完成方式。';
+      : valid(record) ? '已勾選。請按「上傳結果」。' : '請勾選所選測試的完成方式。';
     if (record.status === 'pending') el('uploadBadge').textContent = '結果暫存在這個瀏覽器，尚未上傳至伺服器。';
     if (record.status === 'saved') el('uploadBadge').textContent = '結果已成功儲存至伺服器，可以開始下一位。';
     if (record.status === 'failed') el('jcCompletionStatus').textContent += ' 為免重複記錄不一致，重試會使用同一組資料。';
@@ -54,7 +62,7 @@
         for (const [suffix, value] of Object.entries(options)) {
           el(`jc${cond}${suffix}`).addEventListener('change', () => {
             const record = getRecord();
-            if (record.status === 'saved' || record.attemptCount > 0) { update(record); return; }
+            if (record.status === 'saved' || record.attemptCount > 0 || !selected(record.payload).includes(cond)) { update(record); return; }
             const previous = { ...record.payload.meta.completionMode };
             record.payload.meta.completionMode = { ...previous, [cond]: el(`jc${cond}${suffix}`).checked ? value : null };
             try { save(record); update(record); }

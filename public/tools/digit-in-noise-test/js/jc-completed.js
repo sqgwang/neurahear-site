@@ -17,7 +17,7 @@
     const rows = read();
     const retain = snapshot => {
       const session = parse(snapshot?.din_session);
-      if (!session?.sessionId || !project.complete(session) || isSaved(session.sessionId)) return;
+      if (!session?.sessionId || !project.complete(session, parse(snapshot.userInfo)) || isSaved(session.sessionId)) return;
       if (!rows.some(row => row.id === session.sessionId)) rows.push({ id: session.sessionId, snapshot, retainedAt: new Date().toISOString() });
     };
     // Preserve completed results left by the previous UI, including archived results.
@@ -33,7 +33,7 @@
   };
   const restore = id => {
     const row = pending().find(item => item.id === id);
-    if (!row || !project.complete(parse(row.snapshot.din_session))) return false;
+    if (!row || !project.complete(parse(row.snapshot.din_session), parse(row.snapshot.userInfo))) return false;
     activeKeys.forEach(name => row.snapshot[name] == null ? storage.removeItem(name) : storage.setItem(name, row.snapshot[name]));
     location.href = project.pageURL('results.html');
     return true;
