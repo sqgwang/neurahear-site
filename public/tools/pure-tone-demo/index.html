@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-HK">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>JC 純音聆聽示範 | NeuraHear</title>
+  <link rel="icon" href="/brand/neurahear-favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css?v=20261211-1">
+</head>
+<body>
+  <header><a class="brand" href="/tools/digit-in-noise-test/jc.html"><img src="/brand/neurahear-mark.svg" alt="NeuraHear">JC Hearing Care</a><span class="demo-label">DEMO</span></header>
+  <main>
+    <aside class="notice"><strong>演示版 · 純音聲級未校準</strong><span>只供體驗，不作聽力診斷。資料不會上傳。</span></aside>
+    <section id="setup">
+      <h1>純音聆聽示範</h1>
+      <p class="lead">戴好耳筒，聽到「嗶」聲便按一下。</p>
+      <form id="entryForm">
+        <div class="identity">
+          <label>演示 ID<input id="participantId" value="DEMO-001" maxlength="80" required autocomplete="off"></label>
+          <label>出生日期（可不填）<input id="birthDate" type="date" min="1900-01-01" autocomplete="off"></label>
+        </div>
+        <details id="staffSettings" open>
+          <summary>工作人員：聲音與設備</summary>
+          <p>參考：JC 粵語噪音，RMS 0.05、增益 1。請沿用校準至 <strong>65 dBA</strong> 時的設備及音量。</p>
+          <div class="loading" aria-live="polite"><progress id="loadProgress" aria-label="載入參考噪音"></progress><p id="loadStatus">正在載入參考噪音…</p><button id="retryLoad" type="button" hidden>重新載入</button></div>
+          <div class="actions"><button id="playNoise" type="button" disabled>播放參考噪音（10 秒）</button><button id="stopAudio" type="button" disabled>停止聲音</button></div>
+          <p id="audioStatus" role="status"></p>
+          <label>設備／耳機編號（可不填）<input id="deviceId" maxlength="100" autocomplete="off"></label>
+          <details class="offset-panel">
+            <summary>純音幅度設定</summary>
+            <p>數值是相對參考噪音的<strong>數字 RMS 差值（dB）</strong>，不是 dB HL 或 dBA。預設 −30 dB 只是演示起點，不能由 65 dBA 推算為 35 dB HL。</p>
+            <div class="offset-grid"><span>頻率</span><strong>右耳</strong><strong>左耳</strong>
+              <span>1000 Hz</span><input id="right1000" aria-label="右耳 1000 Hz 數字幅度差 dB" type="number" min="-60" max="0" step="0.1" value="-30" required><input id="left1000" aria-label="左耳 1000 Hz 數字幅度差 dB" type="number" min="-60" max="0" step="0.1" value="-30" required>
+              <span>2000 Hz</span><input id="right2000" aria-label="右耳 2000 Hz 數字幅度差 dB" type="number" min="-60" max="0" step="0.1" value="-30" required><input id="left2000" aria-label="左耳 2000 Hz 數字幅度差 dB" type="number" min="-60" max="0" step="0.1" value="-30" required>
+              <span>4000 Hz</span><input id="right4000" aria-label="右耳 4000 Hz 數字幅度差 dB" type="number" min="-60" max="0" step="0.1" value="-30" required><input id="left4000" aria-label="左耳 4000 Hz 數字幅度差 dB" type="number" min="-60" max="0" step="0.1" value="-30" required>
+            </div>
+            <div class="actions"><label>檢查頻率<select id="previewFrequency"><option value="1000">1000 Hz</option><option value="2000">2000 Hz</option><option value="4000">4000 Hz</option></select></label><button id="previewRight" type="button" disabled>試聽右耳</button><button id="previewLeft" type="button" disabled>試聽左耳</button></div>
+          </details>
+          <label class="check"><input id="referenceConfirmed" type="checkbox" required><span>這套設備已用上述參考噪音校準至 65 dBA，之後未更改音量；我明白純音仍須逐耳、逐頻率校準。</span></label>
+          <p class="small">未完成純音校準前，只能使用演示結果。不要佩戴耳機進行不確定聲級的設備調校。</p>
+        </details>
+        <p id="entryStatus" role="status"></p>
+        <button id="begin" type="submit" class="primary" disabled>開始體驗</button>
+      </form>
+    </section>
+    <section id="guide" hidden>
+      <p class="eyebrow">先試一試</p><h1>聽到「嗶」，就按一下</h1>
+      <ol class="guide-list"><li>戴好耳筒，保持安靜。</li><li>聽到聲音，即使很小聲，也按「聽到了」。</li><li>沒有聽到就等候，不用猜，也不用按。</li></ol>
+      <p>先做一次練習，再開始正式演示。</p>
+      <button id="practiceStart" class="primary">開始練習</button>
+    </section>
+    <section id="listening" hidden>
+      <div class="test-heading"><span id="phaseLabel">練習</span><span id="progressText"></span></div>
+      <progress id="testProgress" max="21" value="0" aria-label="測試進度"></progress>
+      <h1 id="listenTitle">請留心聽</h1>
+      <p id="listenStatus" role="status" aria-live="polite">聽到聲音便按一下。</p>
+      <div class="response-space"><button id="heard" class="heard">聽到了</button><span id="responseAck" role="status"></span></div>
+      <div class="actions test-actions"><button id="pause">暫停</button><button id="practiceAgain" hidden>再練習一次</button><button id="startFormal" class="primary" hidden>開始演示測試</button></div>
+      <button id="exit" class="text-button">結束本次體驗</button>
+    </section>
+    <section id="paused" hidden><h1>已暫停</h1><p id="pauseReason">準備好後可以繼續。</p><button id="resume" class="primary">繼續</button><button id="exitPaused" class="text-button">結束本次體驗</button></section>
+    <section id="results" hidden>
+      <p class="eyebrow">演示結果 · 非臨床判定</p><h1 id="resultTitle"></h1><p id="resultIdentity"></p><p id="resultDescription"></p>
+      <div class="result-table"><table><caption>各頻率反應（聽到次數／3）</caption><thead><tr><th scope="col">頻率</th><th scope="col">右耳</th><th scope="col">左耳</th></tr></thead><tbody id="resultRows"></tbody></table></div>
+      <p id="qualityNote"></p><p class="small">參考噪音：工作人員確認為 65 dBA。純音實際 dB HL 未知，不能據此判定聽力正常與否。</p>
+      <div class="actions"><button id="download">下載演示記錄</button><button id="restart" class="primary">下一次體驗</button></div>
+    </section>
+    <footer><a href="/tools/digit-in-noise-test/jc.html">返回 JC iDIN</a><span>NeuraHear · 純音示範</span></footer>
+    <noscript>請啟用 JavaScript 才能體驗。</noscript>
+  </main>
+  <script type="module" src="app.js?v=20261211-1"></script>
+</body>
+</html>

@@ -34,6 +34,9 @@ jobs:
       - name: Check community screening
         run: npm run test:community
 
+      - name: Check pure-tone demo
+        run: npm run test:tone-demo
+
       - name: Check digit optimization stimuli
         run: npm run test:optimization
       
