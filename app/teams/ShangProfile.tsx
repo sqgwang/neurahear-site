@@ -118,6 +118,7 @@ export function ShangProfile() {
       <section id="publications" className={styles.block}>
         <PublicationsList papers={personalPublications} featured={featuredDois} />
         <div className={styles.paperLinks}>
+          <a href="https://hub.hku.hk/browse?type=author&value=Wang%2C+Shangqiguo">HKU Scholars Hub <ArrowUpRight size={16} aria-hidden /></a>
           <Link href="/publications/">Group publications <ArrowRight size={16} aria-hidden /></Link>
           <a href={profile.googleScholar}>Google Scholar <ArrowUpRight size={16} aria-hidden /></a>
         </div>

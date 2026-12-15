@@ -26,12 +26,12 @@ const profileStyles: Record<ProfileKey, string> = {
 };
 
 function AuthorText({ authors }: { authors: string }) {
-  const parts = authors.split(/(\bS Wang\b|\bW Shangqiguo\b|\bC Mo\b)/g);
+  const parts = authors.split(/(\bS(?:QG)? Wang\b|\bW Shangqiguo\b|\bC Mo\b)/g);
 
   return (
     <>
       {parts.map((part, index) =>
-        /\b(S Wang|W Shangqiguo|C Mo)\b/.test(part) ? (
+        /\b(S(?:QG)? Wang|W Shangqiguo|C Mo)\b/.test(part) ? (
           <strong key={`${part}-${index}`} className="font-semibold text-neutral-950">
             {part}
           </strong>

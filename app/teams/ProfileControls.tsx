@@ -121,8 +121,8 @@ export function PublicationsList({ papers, featured }: { papers: Publication[]; 
           <div>
             {paper.kind && <p className={styles.kind}>{labels[paper.kind]}</p>}
             <h3>{paper.url ? <a href={paper.url} target="_blank" rel="noopener noreferrer">{paper.title}<ArrowUpRight size={19} aria-hidden /></a> : paper.title}</h3>
-            <p className={styles.authors}>{paper.authors.split(/(\bS Wang\b|\bW Shangqiguo\b)/g).map((author, index) =>
-              author === "S Wang" || author === "W Shangqiguo" ?
+            <p className={styles.authors}>{paper.authors.split(/(\bS(?:QG)? Wang\b|\bW Shangqiguo\b)/g).map((author, index) =>
+              author === "S Wang" || author === "SQG Wang" || author === "W Shangqiguo" ?
                 <strong key={index}>{author}{paper.corresponding?.includes("Shang") ? "*" : ""}</strong> : author)}</p>
             <p className={styles.venue}>{paper.venue}</p>
           </div>

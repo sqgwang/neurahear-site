@@ -245,6 +245,15 @@ export const publications: Publication[] = [
     profiles: ["Dicky"],
   },
   {
+    title: "A preliminary comparison of 2-digit and 3-digit digit-in-noise tests in hearing screening",
+    authors: "XL Shen, SQG Wang, LN Wong, X Wu, X Wang",
+    venue: "Chinese Journal of Otorhinolaryngology Head and Neck Surgery 60(12), 1586-1592 (in Chinese)",
+    year: 2025,
+    citations: null,
+    profiles: ["Shang"],
+    url: "https://pubmed.ncbi.nlm.nih.gov/41429490/",
+  },
+  {
     title: "Integrated digit in noise test (iDIN) for rapid hearing and cognitive screening: a preliminary exploration",
     authors: "S Wang, LLN Wong, TY Pan",
     venue: "Age and Ageing 54(1), afaf009",
@@ -390,6 +399,15 @@ export const publications: Publication[] = [
     year: 2024,
     citations: 4,
     profiles: ["Dicky"],
+  },
+  {
+    title: "Development and Validation of a Ningbo Dialect-Based Digit Triplet Test",
+    authors: "X Shen, L Wong, L Yang, Y Shao, S Wang",
+    venue: "Chinese Journal of Otology 21(3), 430-435 (in Chinese)",
+    year: 2023,
+    citations: null,
+    profiles: ["Shang"],
+    url: "https://hub.hku.hk/handle/10722/341809",
   },
   {
     title: "Development and validation of a Mandarin digit-in-noise test for screening hearing and cognitive function",
