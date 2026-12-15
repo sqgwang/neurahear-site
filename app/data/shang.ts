@@ -18,7 +18,8 @@ export const profile = {
 };
 
 export const personalPublications = publications.filter(paper =>
-  paper.profiles.includes("Shang") && paper.scholarArticleIds?.Shang && !paper.kind
+  paper.profiles.includes("Shang") && paper.scholarArticleIds?.Shang && paper.language !== "zh" &&
+  (!paper.kind || paper.kind === "preprint")
 );
 export const featuredDois = [
   "10.1007/s10916-026-02463-5",

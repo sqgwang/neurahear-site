@@ -79,27 +79,29 @@ export function ProfileNav({ url }: { url: string }) {
 }
 
 export function PublicationsList({ papers, featured }: { papers: Publication[]; featured: string[] }) {
-  const [all, setAll] = useState(false);
+  const [view, setView] = useState<"selected" | "all" | "preprints">("selected");
   const [query, setQuery] = useState("");
   const [year, setYear] = useState("");
   const years = Array.from(new Set(papers.map(paper => paper.year))).sort((a, b) => b - a);
   const selected = featured.map(doi => papers.find(paper => paper.url === "https://doi.org/" + doi)).filter(p => p !== undefined);
+  const preprints = papers.filter(paper => paper.kind === "preprint");
   const terms = query.toLowerCase().trim().split(/\s+/);
-  const visible = all ? papers.filter(paper => {
-    const entry = [paper.title, paper.authors, paper.venue, paper.url, paper.year].join(" ").toLowerCase();
+  const visible = view === "selected" ? selected : view === "preprints" ? preprints : papers.filter(paper => {
+    const entry = [paper.title, paper.authors, paper.venue, paper.url, paper.year, paper.kind].join(" ").toLowerCase();
     return (!year || String(paper.year) === year) && terms.every(term => entry.includes(term));
-  }) : selected;
+  });
 
   return (
     <>
       <div className={styles.publicationsHead}>
         <h2>Publications</h2>
         <div role="group" aria-label="Publication selection" className={styles.switch}>
-          <button type="button" aria-pressed={!all} onClick={() => setAll(false)}>Selected</button>
-          <button type="button" aria-pressed={all} onClick={() => setAll(true)}>All ({papers.length})</button>
+          <button type="button" aria-pressed={view === "selected"} onClick={() => setView("selected")}>Selected</button>
+          <button type="button" aria-pressed={view === "all"} onClick={() => setView("all")}>All ({papers.length})</button>
+          {preprints.length > 0 && <button type="button" aria-pressed={view === "preprints"} onClick={() => setView("preprints")}>Preprints ({preprints.length})</button>}
         </div>
       </div>
-      {all && <div className={styles.filters}>
+      {view === "all" && <div className={styles.filters}>
         <label><Search size={17} aria-hidden />
           <input type="search" placeholder="Search title, author or journal" aria-label="Search publications" value={query} onChange={e => setQuery(e.target.value)} />
         </label>
@@ -109,12 +111,14 @@ export function PublicationsList({ papers, featured }: { papers: Publication[]; 
         </select>
         <span role="status">{visible.length} of {papers.length}</span>
       </div>}
-      <p className={styles.legend}>* Corresponding or co-corresponding author</p>
+      {visible.some(paper => paper.corresponding?.includes("Shang")) &&
+        <p className={styles.legend}>* Corresponding or co-corresponding author</p>}
       <ol className={styles.papers}>
-        {visible.map(paper => <li key={paper.url ?? paper.title}>
+        {visible.map(paper => <li key={paper.url}>
           <span>{paper.year}</span>
           <div>
-            <h3>{paper.url ? <a href={paper.url} target="_blank" rel="noopener noreferrer">{paper.title}<ArrowUpRight size={19} aria-hidden /></a> : paper.title}</h3>
+            {paper.kind === "preprint" && <p className={styles.preprint}>Preprint · Not peer reviewed</p>}
+            <h3><a href={paper.url} target="_blank" rel="noopener noreferrer">{paper.title}<ArrowUpRight size={19} aria-hidden /></a></h3>
             <p className={styles.authors}>{paper.authors.split(/(\bS(?:QG)? Wang\b|\bW Shangqiguo\b)/g).map((author, index) =>
               author === "S Wang" || author === "SQG Wang" || author === "W Shangqiguo" ?
                 <strong key={index}>{author}{paper.corresponding?.includes("Shang") ? "*" : ""}</strong> : author)}</p>
@@ -122,7 +126,7 @@ export function PublicationsList({ papers, featured }: { papers: Publication[]; 
           </div>
         </li>)}
       </ol>
-      {all && !visible.length && <div className={styles.empty}>
+      {view === "all" && !visible.length && <div className={styles.empty}>
         No matching publications. <button type="button" onClick={() => { setQuery(""); setYear(""); }}>Clear filters</button>
       </div>}
     </>

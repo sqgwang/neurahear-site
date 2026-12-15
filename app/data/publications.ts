@@ -1,4 +1,5 @@
-import { shang } from "@/data/team";
+import { dicky, shang } from "@/data/team";
+import { currentVersions } from "./publicationVersions";
 
 export type ProfileKey = "Shang" | "Dicky";
 
@@ -9,39 +10,47 @@ export type Publication = {
   year: number;
   citations: number | null;
   profiles: ProfileKey[];
-  // Profile-specific Google Scholar IDs for verified English journal articles.
+  // Scholar IDs are unique only within a researcher's profile.
   scholarArticleIds?: Partial<Record<ProfileKey, string>>;
-  url?: string;
-  kind?: "preprint" | "abstract" | "thesis";
+  url: string;
+  kind?: "preprint" | "abstract" | "thesis" | "conference" | "patent";
+  language?: "zh";
+  preprintUrl?: string;
   corresponding?: ProfileKey[];
 };
 
 export const PUBLICATIONS_LAST_UPDATED = "December 15, 2026";
-export const SCHOLAR_METRICS_LAST_UPDATED = "September 4, 2026";
+export const SCHOLAR_METRICS_LAST_UPDATED = "December 15, 2026";
 
 export const scholarProfiles: Array<{
   key: ProfileKey;
   name: string;
   role: string;
+  photo: string;
   citations: number;
+  hIndex: number;
   listed: number;
   url: string;
 }> = [
   {
     key: "Shang",
     name: shang.name,
+    photo: `/images/teams/${shang.photo}`,
     role: `${shang.title}, ${shang.affiliation}`,
-    citations: 142,
-    listed: 23,
+    citations: 176,
+    hIndex: 6,
+    listed: 33,
     url: shang.googleScholar,
   },
   {
     key: "Dicky",
     name: "Changgeng Mo",
+    photo: `/images/teams/${dicky.photo}`,
     role: "Orka Labs Inc",
-    citations: 53,
-    listed: 16,
-    url: "https://scholar.google.com/citations?user=R_Gt36wAAAAJ&hl=en",
+    citations: 133,
+    hIndex: 5,
+    listed: 22,
+    url: dicky.googleScholar,
   },
 ];
 
@@ -49,30 +58,27 @@ export const publicationSignals = [
   {
     key: "ai",
     label: "AI-enabled hearing care",
-    description: "AI, chatbots, speech foundation models, speech enhancement, and model-evaluation work.",
     pattern: /(artificial intelligence|generative|chatgpt|chatbots|ai\b|large language model|llm\b|machine learning|foundation model|neural|asr|speech enhancers|intelligibility prediction)/i,
   },
   {
     key: "assessment",
     label: "Digital assessment",
-    description: "Hearing screening, DIN/iDIN, speech-in-noise, cognitive screening, monitoring, and PROM-related assessment.",
     pattern: /(digit|idin|screening|assessment|measure|monitor|speech perception|speech recognition|speech-in-noise|audible contrast threshold|reading span|functioning|questionnaire)/i,
   },
   {
     key: "health-services",
     label: "Hearing-care systems",
-    description: "Audiology education, workforce, professional identity, service roles, and hearing-health access.",
     pattern: /(education|audiologists|professional identity|clinical role|hospitals|hearing care|health|workforce|resource gap)/i,
   },
 ];
 
-export const publications: Publication[] = [
+const records: Publication[] = [
   {
     title: "Clinical Evaluation of the Audible Contrast Threshold Test Across Age and Hearing Sensitivity",
     authors: "W Jiang, C Shen, Y Wang, X Lai, M Chen, J Qiu, W Lan, L Dai, MA Wang, Z Yan, W Liu, S Santurette, S Wang",
     venue: "Trends in Hearing 30, 23312165261515556",
     year: 2026,
-    citations: null,
+    citations: 0,
     profiles: ["Shang"],
     url: "https://doi.org/10.1177/23312165261515556",
     scholarArticleIds: { Shang: "_kc_bZDykSQC" },
@@ -82,7 +88,7 @@ export const publications: Publication[] = [
     authors: "S Wang, X Dai, S Huang, Y Chen",
     venue: "Journal of Speech, Language, and Hearing Research 69(12), 6471-6491",
     year: 2026,
-    citations: null,
+    citations: 0,
     profiles: ["Shang"],
     corresponding: ["Shang"],
     url: "https://doi.org/10.1044/2026_JSLHR-26-00341",
@@ -93,7 +99,7 @@ export const publications: Publication[] = [
     authors: "S Wang, C Shen, Y Wang, X Lai, M Chen, J Qiu, W Lan, L Dai, W Liu, W Jiang",
     venue: "Hearing Research 483, 109868 (online 2026, January 2027 issue)",
     year: 2026,
-    citations: null,
+    citations: 0,
     profiles: ["Shang"],
     url: "https://doi.org/10.1016/j.heares.2026.109868",
     scholarArticleIds: { Shang: "Zph67rFs4hoC" },
@@ -101,32 +107,44 @@ export const publications: Publication[] = [
   {
     title: "A randomized trial of supported versus self-fitting over-the-counter hearing aids in older adults",
     authors: "F Jiang, S Chen, A Dayimu, B Gopinath, Q Dong, DMP Jayakody, S Wang, Y Jia, AS Ssemata, C Opondo, Q Louw, S Shang, Y Yao, X Fu, H Wang, J Feng, H Zhang, L Xu",
-    venue: "Nature Communications 17, 12100",
+    venue: "Nature Communications 17(1), 12100",
     year: 2026,
-    citations: null,
+    citations: 0,
     profiles: ["Shang"],
     url: "https://doi.org/10.1038/s41467-026-78833-x",
     scholarArticleIds: { Shang: "kNdYIx-mwKoC" },
   },
   {
+    title: "Large Language Models in Hearing Care",
+    authors: "S Wang, C Mo, J Wu, AKY Siu, F Zhao, JWA Wasmann, DW Swanepoel, V Manchaiah",
+    venue: "Research Square, version 1",
+    year: 2026,
+    citations: 0,
+    profiles: ["Shang", "Dicky"],
+    url: "https://doi.org/10.21203/rs.3.rs-11384026/v1",
+    scholarArticleIds: { Shang: "KlAtU1dfN6UC", Dicky: "8k81kl-MbHgC" },
+    kind: "preprint",
+  },
+  {
     title: "Audiologist-Guided Multimodal AI for Pure-Tone Audiometry and Tympanometry Interpretation and Reporting",
     authors: "X Wu, X Shen, C Mo, S Shao, J Wang, S Wang",
-    venue: "Journal of Medical Systems 50, 140",
+    venue: "Journal of Medical Systems 50(1), 140",
     year: 2026,
-    citations: null,
+    citations: 0,
     profiles: ["Shang", "Dicky"],
     corresponding: ["Shang"],
     url: "https://doi.org/10.1007/s10916-026-02463-5",
-    scholarArticleIds: { Shang: "3fE2CSJIrl8C" },
+    scholarArticleIds: { Shang: "3fE2CSJIrl8C", Dicky: "0EnyYjriUFMC" },
   },
   {
-    title: "A bilingual AI audiologist built through rubric-guided playbook induction outperforms human audiologists in a blinded evaluation of simulated cases",
+    title: "A bilingual AI audiologist built through rubric-guided closed-loop engineering outperforms human audiologists in a blinded evaluation of simulated cases",
     authors: "L Li, C Mo, H Yu, C Lu, S Wang, MB Fitzgerald, SX Wang",
-    venue: "arXiv preprint arXiv:2609.32220 (not peer reviewed)",
+    venue: "arXiv:2609.32220, version 2",
     year: 2026,
-    citations: null,
+    citations: 0,
     profiles: ["Shang", "Dicky"],
     url: "https://arxiv.org/abs/2609.32220",
+    scholarArticleIds: { Shang: "8k81kl-MbHgC", Dicky: "hqOjcs7Dif8C" },
     kind: "preprint",
   },
   {
@@ -134,32 +152,42 @@ export const publications: Publication[] = [
     authors: "L Li, C Mo, H Zhou, H Yu, C Lu, S Wang, VM Athreya, MB Fitzgerald, SX Wang",
     venue: "Journal of Medical Internet Research 28, e94755",
     year: 2026,
-    citations: null,
+    citations: 2,
     profiles: ["Shang", "Dicky"],
     url: "https://doi.org/10.2196/94755",
-    scholarArticleIds: { Shang: "5nxA0vEk-isC" },
+    scholarArticleIds: { Shang: "5nxA0vEk-isC", Dicky: "UebtZRa9Y70C" },
+  },
+  {
+    title: "An integrated digit in noise test to evaluate hearing and cognitive function",
+    authors: "LNL Wong, S Wang, JYH Tao",
+    venue: "US 2026/0256384 A1, The University of Hong Kong",
+    year: 2026,
+    citations: 0,
+    profiles: ["Shang"],
+    url: "https://patents.google.com/patent/US20260256384A1/en",
+    scholarArticleIds: { Shang: "YOwf2qJgpHMC" },
+    kind: "patent",
   },
   {
     title: "From policy debate to empirical evidence: a proof-of-concept bibliometric and LLM-assisted abstract-level content analysis of OTC hearing aid research before and after FDA regulation",
     authors: "C Mo, V Manchaiah, JWA Wasmann, S Wang",
     venue: "International Journal of Audiology, 1-16",
     year: 2026,
-    citations: 0,
+    citations: 1,
     profiles: ["Shang", "Dicky"],
     corresponding: ["Shang"],
     url: "https://doi.org/10.1080/14992027.2026.2720841",
-    scholarArticleIds: { Shang: "0EnyYjriUFMC" },
+    scholarArticleIds: { Shang: "0EnyYjriUFMC", Dicky: "5nxA0vEk-isC" },
   },
   {
-    title: "Development of the Mandarin Version of the Hearing and Functioning in Everyday Life Questionnaire",
-    authors: "S Wang, Z Zheng, L Zhang, C Pang, H Zhao, W Jiang, Q Meng, Y Chen, LLN Wong, E Karlsson",
-    venue: "Journal of Speech, Language, and Hearing Research 69(10), 5109-5125",
+    title: "Family needs of preschool children with hearing loss in a multi-provincial service-connected sample in China: a cross-sectional survey",
+    authors: "C Mo, X Zheng",
+    venue: "International Journal of Audiology, 1-12",
     year: 2026,
     citations: 0,
-    profiles: ["Shang"],
-    corresponding: ["Shang"],
-    url: "https://doi.org/10.1044/2026_JSLHR-25-00604",
-    scholarArticleIds: { Shang: "hqOjcs7Dif8C" },
+    profiles: ["Dicky"],
+    url: "https://doi.org/10.1080/14992027.2026.2713965",
+    scholarArticleIds: { Dicky: "Se3iqnhoufwC" },
   },
   {
     title: "Integrated digit-in-noise testing for hearing and cognitive screening",
@@ -173,24 +201,26 @@ export const publications: Publication[] = [
     scholarArticleIds: { Shang: "UebtZRa9Y70C" },
   },
   {
-    title: "Family needs of preschool children with hearing loss in a multi-provincial service-connected sample in China: a cross-sectional survey",
-    authors: "C Mo, X Zheng",
-    venue: "International Journal of Audiology, 1-12",
+    title: "Development of the Mandarin Version of the Hearing and Functioning in Everyday Life Questionnaire",
+    authors: "S Wang, Z Zheng, L Zhang, C Pang, H Zhao, W Jiang, Q Meng, Y Chen, LLN Wong, E Karlsson",
+    venue: "Journal of Speech, Language, and Hearing Research 69(10), 5109-5125",
     year: 2026,
     citations: 0,
-    profiles: ["Dicky"],
-    url: "https://doi.org/10.1080/14992027.2026.2713965",
+    profiles: ["Shang"],
+    corresponding: ["Shang"],
+    url: "https://doi.org/10.1044/2026_JSLHR-25-00604",
+    scholarArticleIds: { Shang: "hqOjcs7Dif8C" },
   },
   {
     title: "Quantifying What Better-Ear PTA4 Does Not Capture: High-Frequency and Asymmetric Classification Discordance in Two Independent Adult Population Samples from Germany and the United States",
     authors: "P Wang, C Mo, S Wang",
     venue: "Audiology Research 16(4), 111",
     year: 2026,
-    citations: 0,
+    citations: 2,
     profiles: ["Shang", "Dicky"],
     corresponding: ["Shang", "Dicky"],
     url: "https://doi.org/10.3390/audiolres16040111",
-    scholarArticleIds: { Shang: "Se3iqnhoufwC" },
+    scholarArticleIds: { Shang: "Se3iqnhoufwC", Dicky: "roLk4NBRz8UC" },
   },
   {
     title: "Democratizing Audiology Education: How Generative Artificial Intelligence Can Bridge the Global Resource Gap",
@@ -201,17 +231,39 @@ export const publications: Publication[] = [
     profiles: ["Shang", "Dicky"],
     corresponding: ["Shang"],
     url: "https://doi.org/10.1097/01.HJ.0001193528.25979.17",
-    scholarArticleIds: { Shang: "roLk4NBRz8UC" },
+    scholarArticleIds: { Shang: "roLk4NBRz8UC", Dicky: "_FxGoFyzp5QC" },
+  },
+  {
+    title: "Reference-Aware SFM Layers for Intrusive Intelligibility Prediction",
+    authors: "H Yu, H Zhou, B Cao, C Mo, L Li, SX Wang",
+    venue: "ICASSP 2026, 14992-14996",
+    year: 2026,
+    citations: 0,
+    profiles: ["Dicky"],
+    url: "https://doi.org/10.1109/icassp55912.2026.11465091",
+    scholarArticleIds: { Dicky: "eQOLeE2rZwMC" },
+    kind: "conference",
+  },
+  {
+    title: "Leveraging Multiple Speech Enhancers for Non-Intrusive Intelligibility Prediction for Hearing-Impaired Listeners",
+    authors: "B Cao, L Li, H Yu, C Mo, H Zhou, SX Wang",
+    venue: "ICASSP 2026, 14997-15001",
+    year: 2026,
+    citations: 0,
+    profiles: ["Dicky"],
+    url: "https://doi.org/10.1109/icassp55912.2026.11462274",
+    scholarArticleIds: { Dicky: "Y0pCki6q_DkC" },
+    kind: "conference",
   },
   {
     title: "Perspectives of audiologists in China on artificial intelligence in clinical practice and professional identity: a qualitative study",
     authors: "S Wang, K Mou, J Wang, C Mo, X Shen, J Wang, W Zuo, Y Chen",
     venue: "BMC Medical Education 26(1), 916",
     year: 2026,
-    citations: 0,
+    citations: 3,
     profiles: ["Shang", "Dicky"],
     url: "https://doi.org/10.1186/s12909-026-09223-6",
-    scholarArticleIds: { Shang: "LkGwnXOMwfcC" },
+    scholarArticleIds: { Shang: "LkGwnXOMwfcC", Dicky: "ufrVoPGSRksC" },
   },
   {
     title: "Effects of second language exposure on the integrated digits-in-noise test in Cantonese non-native speakers with normal hearing",
@@ -239,27 +291,22 @@ export const publications: Publication[] = [
     authors: "S Wang, C Mo",
     venue: "International Journal of Audiology 65(8), 992-995",
     year: 2026,
-    citations: 1,
+    citations: 4,
     profiles: ["Shang", "Dicky"],
     corresponding: ["Shang"],
     url: "https://doi.org/10.1080/14992027.2025.2606193",
-    scholarArticleIds: { Shang: "eQOLeE2rZwMC" },
+    scholarArticleIds: { Shang: "eQOLeE2rZwMC", Dicky: "LkGwnXOMwfcC" },
   },
   {
-    title: "Reference-aware SFM layers for intrusive intelligibility prediction",
-    authors: "H Yu, H Zhou, B Cao, C Mo, L Li, SX Wang",
-    venue: "ICASSP 2026 - IEEE International Conference on Acoustics, Speech and Signal Processing",
-    year: 2026,
+    title: "Integrated Digit-in-Noise Test: A Rapid Screening Tool for Hearing and Cognitive Function",
+    authors: "L Wong, J Tung, S Wang",
+    venue: "Innovation in Aging 9(Supplement_2), igaf122.4334",
+    year: 2025,
     citations: 0,
-    profiles: ["Dicky"],
-  },
-  {
-    title: "Leveraging multiple speech enhancers for non-intrusive intelligibility prediction for hearing-impaired listeners",
-    authors: "B Cao, L Li, H Yu, C Mo, H Zhou, SX Wang",
-    venue: "ICASSP 2026 - IEEE International Conference on Acoustics, Speech and Signal Processing",
-    year: 2026,
-    citations: 0,
-    profiles: ["Dicky"],
+    profiles: ["Shang"],
+    url: "https://doi.org/10.1093/geroni/igaf122.4334",
+    scholarArticleIds: { Shang: "WF5omc3nYNoC" },
+    kind: "abstract",
   },
   {
     title: "A preliminary comparison of 2-digit and 3-digit digit-in-noise tests in hearing screening",
@@ -269,6 +316,84 @@ export const publications: Publication[] = [
     citations: null,
     profiles: ["Shang"],
     url: "https://pubmed.ncbi.nlm.nih.gov/41429490/",
+    language: "zh",
+  },
+  {
+    title: "AECRN: A Unified Neural-Network for Improving Hearing Aid Speech Enhancement",
+    authors: "B Cao, L Li, C Mo, H Zhou, SX Wang",
+    venue: "2025 IEEE Workshop on Signal Processing Systems (SiPS), 1-5",
+    year: 2025,
+    citations: 1,
+    profiles: ["Dicky"],
+    url: "https://doi.org/10.1109/sips66314.2025.11261312",
+    scholarArticleIds: { Dicky: "2osOgNQ5qMEC" },
+    kind: "conference",
+  },
+  {
+    title: "Unveiling the Best Practices for Applying Speech Foundation Models to Speech Intelligibility Prediction for Hearing-Impaired People",
+    authors: "H Zhou, B Cao, C Mo, L Li, SX Wang",
+    venue: "2025 IEEE Workshop on Applications of Signal Processing to Audio and Acoustics (WASPAA), 1-5",
+    year: 2025,
+    citations: 8,
+    profiles: ["Dicky"],
+    url: "https://doi.org/10.1109/waspaa66052.2025.11230944",
+    scholarArticleIds: { Dicky: "qjMakFHDy7sC" },
+    kind: "conference",
+  },
+  {
+    title: "Exploring the potential of using the integrated Digit-in-Noise Test as a measure of speech recognition in older hearing aid users",
+    authors: "S Wang, LLN Wong",
+    venue: "American Journal of Audiology 34(3), 581-594",
+    year: 2025,
+    citations: 1,
+    profiles: ["Shang"],
+    corresponding: ["Shang"],
+    url: "https://doi.org/10.1044/2025_AJA-24-00264",
+    scholarArticleIds: { Shang: "YsMSGLbcyi4C" },
+  },
+  {
+    title: "Intrusive Intelligibility Prediction with ASR Encoders",
+    authors: "H Yu, H Zhou, B Cao, C Mo, L Li, SX Wang",
+    venue: "The 6th Clarity Workshop on Improving Speech-in-Noise for Hearing Devices, 4-6",
+    year: 2025,
+    citations: 5,
+    profiles: ["Dicky"],
+    url: "https://doi.org/10.21437/Clarity.2025-2",
+    scholarArticleIds: { Dicky: "IjCSPb-OGe4C" },
+    kind: "conference",
+  },
+  {
+    title: "No Audiogram: Leveraging Existing Scores for Personalized Speech Intelligibility Prediction",
+    authors: "H Zhou, C Mo, B Cao, L Li, SX Wang",
+    venue: "Interspeech 2025, 5468-5472",
+    year: 2025,
+    citations: 1,
+    profiles: ["Dicky"],
+    url: "https://doi.org/10.21437/Interspeech.2025-1599",
+    scholarArticleIds: { Dicky: "W7OEmFMy1HYC" },
+    kind: "conference",
+    preprintUrl: "https://arxiv.org/abs/2506.02039",
+  },
+  {
+    title: "The effect of dialect and accent on digit perception in noise in young listeners with normal hearing",
+    authors: "S Wang, LLN Wong, X Shen",
+    venue: "Journal of Speech, Language, and Hearing Research 68(5), 2584-2596",
+    year: 2025,
+    citations: 4,
+    profiles: ["Shang"],
+    url: "https://doi.org/10.1044/2025_JSLHR-24-00472",
+    scholarArticleIds: { Shang: "W7OEmFMy1HYC" },
+  },
+  {
+    title: "Effects of speaker voice and digit optimization on the recognition of digits in noise by normal hearing and cochlear implant listeners",
+    authors: "T Goehring, TN Dang, C Gaultier, S Wang",
+    venue: "OSF Preprints",
+    year: 2025,
+    citations: 1,
+    profiles: ["Shang"],
+    url: "https://doi.org/10.31219/osf.io/r4ejx",
+    scholarArticleIds: { Shang: "Y0pCki6q_DkC" },
+    kind: "preprint",
   },
   {
     title: "Integrated digit in noise test (iDIN) for rapid hearing and cognitive screening: a preliminary exploration",
@@ -279,16 +404,6 @@ export const publications: Publication[] = [
     profiles: ["Shang"],
     url: "https://doi.org/10.1093/ageing/afaf009",
     scholarArticleIds: { Shang: "Tyk-4Ss8FVUC" },
-  },
-  {
-    title: "The effect of dialect and accent on digit perception in noise in young listeners with normal hearing",
-    authors: "S Wang, LLN Wong, X Shen",
-    venue: "Journal of Speech, Language, and Hearing Research 68(5), 2584-2596",
-    year: 2025,
-    citations: 3,
-    profiles: ["Shang"],
-    url: "https://doi.org/10.1044/2025_JSLHR-24-00472",
-    scholarArticleIds: { Shang: "W7OEmFMy1HYC" },
   },
   {
     title: "Evaluating psychometric properties of the Cantonese integrated Digit-in-Noise Test: perhaps the 2-digit sequence can also be used for hearing screening",
@@ -302,86 +417,21 @@ export const publications: Publication[] = [
     scholarArticleIds: { Shang: "zYLM7Y9cAGgC" },
   },
   {
-    title: "Effects of speaker voice and digit optimization on the recognition of digits in noise by normal hearing and cochlear implant listeners",
-    authors: "T Goehring, TN Dang, C Gaultier, S Wang",
-    venue: "OSF",
-    year: 2025,
-    citations: 1,
-    profiles: ["Shang"],
-    url: "https://osf.io/preprints/osf/r4ejx_v1",
-    kind: "preprint",
-  },
-  {
-    title: "Integrated Digit-in-Noise Test: A Rapid Screening Tool for Hearing and Cognitive Function",
-    authors: "L Wong, J Tung, S Wang",
-    venue: "Innovation in Aging 9(Supplement_2), igaf122.4334",
-    kind: "abstract",
-    url: "https://doi.org/10.1093/geroni/igaf122.4334",
-    year: 2025,
-    citations: 0,
-    profiles: ["Shang"],
-  },
-  {
-    title: "Exploring the potential of using the integrated Digit-in-Noise Test as a measure of speech recognition in older hearing aid users",
-    authors: "S Wang, LLN Wong",
-    venue: "American Journal of Audiology 34(3), 581-594",
-    year: 2025,
-    citations: 0,
-    profiles: ["Shang"],
-    corresponding: ["Shang"],
-    url: "https://doi.org/10.1044/2025_AJA-24-00264",
-    scholarArticleIds: { Shang: "YsMSGLbcyi4C" },
-  },
-  {
-    title: "Unveiling the best practices for applying speech foundation models to speech intelligibility prediction for hearing-impaired people",
-    authors: "H Zhou, B Cao, C Mo, L Li, SX Wang",
-    venue: "2025 IEEE Workshop on Applications of Signal Processing to Audio and Acoustics",
-    year: 2025,
-    citations: 7,
-    profiles: ["Dicky"],
-  },
-  {
-    title: "Intrusive Intelligibility Prediction with ASR Encoders",
-    authors: "H Yu, H Zhou, B Cao, C Mo, L Li, SX Wang",
-    venue: "Clarity-2025: The 6th Clarity Workshop on Improving Speech-in-Noise",
-    year: 2025,
-    citations: 4,
-    profiles: ["Dicky"],
-  },
-  {
-    title: "No audiogram: Leveraging existing scores for personalized speech intelligibility prediction",
-    authors: "H Zhou, C Mo, B Cao, L Li, SX Wang",
-    venue: "arXiv preprint arXiv:2506.02039",
-    year: 2025,
-    citations: 1,
-    profiles: ["Dicky"],
-    url: "https://arxiv.org/abs/2506.02039",
-    kind: "preprint",
-  },
-  {
-    title: "AECRN: A Unified Neural-Network for Improving Hearing Aid Speech Enhancement",
-    authors: "B Cao, L Li, C Mo, H Zhou, SX Wang",
-    venue: "2025 IEEE Workshop on Signal Processing Systems (SiPS), 1-5",
-    year: 2025,
-    citations: 0,
-    profiles: ["Dicky"],
-  },
-  {
     title: "Exploring the performance of ChatGPT-4 in the Taiwan audiologist qualification examination: preliminary observational study highlighting the potential of AI chatbots in hearing care",
     authors: "S Wang, C Mo, Y Chen, X Dai, H Wang, X Shen",
     venue: "JMIR Medical Education 10(1), e55595",
     year: 2024,
-    citations: 28,
+    citations: 40,
     profiles: ["Shang", "Dicky"],
     url: "https://doi.org/10.2196/55595",
-    scholarArticleIds: { Shang: "qjMakFHDy7sC" },
+    scholarArticleIds: { Shang: "qjMakFHDy7sC", Dicky: "YsMSGLbcyi4C" },
   },
   {
     title: "Development of the Mandarin digit-in-noise test and examination of the effect of the number of digits used in the test",
     authors: "S Wang, LLN Wong",
     venue: "Ear and Hearing 45(3), 572-582",
     year: 2024,
-    citations: 19,
+    citations: 21,
     profiles: ["Shang"],
     url: "https://doi.org/10.1097/AUD.0000000000001447",
     scholarArticleIds: { Shang: "u-x6o8ySG0sC" },
@@ -391,7 +441,7 @@ export const publications: Publication[] = [
     authors: "S Wang, LLN Wong",
     venue: "Trends in Hearing 28, 23312165241253653",
     year: 2024,
-    citations: 6,
+    citations: 7,
     profiles: ["Shang"],
     url: "https://doi.org/10.1177/23312165241253653",
     scholarArticleIds: { Shang: "UeHWp8X0CEIC" },
@@ -401,7 +451,7 @@ export const publications: Publication[] = [
     authors: "S Wang, LLN Wong, Y Chen",
     venue: "International Journal of Audiology 63(12), 1009-1018",
     year: 2024,
-    citations: 4,
+    citations: 6,
     profiles: ["Shang"],
     corresponding: ["Shang"],
     url: "https://doi.org/10.1080/14992027.2024.2305685",
@@ -416,7 +466,7 @@ export const publications: Publication[] = [
     profiles: ["Shang", "Dicky"],
     corresponding: ["Shang"],
     url: "https://doi.org/10.1044/2024_PERSP-24-00080",
-    scholarArticleIds: { Shang: "IjCSPb-OGe4C" },
+    scholarArticleIds: { Shang: "IjCSPb-OGe4C", Dicky: "Tyk-4Ss8FVUC" },
   },
   {
     title: "ABO blood group and cochlear function: evidence from a large sample size study",
@@ -425,48 +475,68 @@ export const publications: Publication[] = [
     year: 2024,
     citations: 4,
     profiles: ["Dicky"],
+    url: "https://doi.org/10.1080/14992027.2022.2158379",
+    scholarArticleIds: { Dicky: "WF5omc3nYNoC" },
   },
   {
     title: "Development and Validation of a Ningbo Dialect-Based Digit Triplet Test",
     authors: "X Shen, L Wong, L Yang, Y Shao, S Wang",
     venue: "Chinese Journal of Otology 21(3), 430-435 (in Chinese)",
     year: 2023,
-    citations: null,
+    citations: 2,
     profiles: ["Shang"],
     url: "https://hub.hku.hk/handle/10722/341809",
+    scholarArticleIds: { Shang: "MXK_kJrjxJIC" },
+    language: "zh",
   },
   {
     title: "Development and validation of a Mandarin digit-in-noise test for screening hearing and cognitive function",
     authors: "S Wang",
     venue: "HKU Theses Online (HKUTO)",
-    kind: "thesis",
     year: 2023,
     citations: 1,
     profiles: ["Shang"],
     url: "https://hub.hku.hk/handle/10722/341541",
+    scholarArticleIds: { Shang: "2osOgNQ5qMEC" },
+    kind: "thesis",
   },
   {
-    title: "Cochlear function in individuals with and without spontaneous otoacoustic emissions",
+    title: "Cochlear Function in Individuals with and without Spontaneous Otoacoustic Emissions",
     authors: "C Mo, B McPherson, TF Ma",
     venue: "Audiology Research 13(5), 686-699",
     year: 2023,
-    citations: 2,
+    citations: 3,
     profiles: ["Dicky"],
+    url: "https://doi.org/10.3390/audiolres13050060",
+    scholarArticleIds: { Dicky: "zYLM7Y9cAGgC" },
   },
   {
     title: "ABO blood group: Does it impact on auditory function?",
     authors: "B McPherson, C Mo",
-    venue: "Journal of Hearing Science 12(1)",
+    venue: "Journal of Hearing Science 12(1), World Congress of Audiology abstracts",
     year: 2022,
     citations: 1,
     profiles: ["Dicky"],
+    url: "https://www.journalofhearingscience.com/pdf-147771-73743?filename=XXXV-WORLD-CONGRESS-OF-AU.pdf#page=109",
+    scholarArticleIds: { Dicky: "UeHWp8X0CEIC" },
+    kind: "abstract",
+  },
+  {
+    title: "Supporting Equity and Inclusion of Deaf and Hard-of-Hearing Individuals in Professional Organizations",
+    authors: "JJ Huyck, KL Anbuhl, BN Buran, HJ Adler, SR Atcherson, O Cakmak, RT Dwyer, M Eddolls, F El May, JT Fraenzer, R Funkhouser, M Gagliardini, FJ Gallun, RL Goldsworthy, S Gouin, J Heng, AE Hight, Z Jawadi, D Kovacic, R Kumar, S Kumar, SR Lim, C Mo, LS Nolan, A Parbery-Clark, DV Pisano, VR Rao, RM Raphael, LAJ Reiss, NJ Spencer, SJ Tang, VD Tejani, ED Tran, M Valli, GD Watkins, RV Wayne, LR Wheeler, SL White, V Wong, MC Yuk, JT Ratnanather, PS Steyger",
+    venue: "Frontiers in Education 6, 755457",
+    year: 2021,
+    citations: 53,
+    profiles: ["Dicky"],
+    url: "https://doi.org/10.3389/feduc.2021.755457",
+    scholarArticleIds: { Dicky: "MXK_kJrjxJIC" },
   },
   {
     title: "Can dual compression offer better Mandarin speech intelligibility and sound quality than fast-acting compression?",
     authors: "Y Chen, LLN Wong, V Kuehnel, J Qian, SC Voss, W Shangqiguo",
     venue: "Trends in Hearing 25, 2331216521997610",
     year: 2021,
-    citations: 22,
+    citations: 24,
     profiles: ["Shang"],
     url: "https://doi.org/10.1177/2331216521997610",
     scholarArticleIds: { Shang: "d1gkVwhDpl0C" },
@@ -483,37 +553,20 @@ export const publications: Publication[] = [
   },
 ];
 
-export function getPublicationYears(items: Publication[] = publications) {
-  return Array.from(new Set(items.map((publication) => publication.year))).sort((a, b) => b - a);
-}
+export const publications = currentVersions(records);
 
 export function getPublicationStats(items: Publication[] = publications) {
   return {
     total: items.length,
-    recentCount: items.filter((publication) => publication.year >= 2025).length,
+    articles: items.filter(paper => !paper.kind).length,
+    preprints: items.filter(paper => paper.kind === "preprint").length,
     citationTotal: items.reduce((sum, publication) => sum + (publication.citations ?? 0), 0),
   };
-}
-
-export function getRecentPublications(limit = 6, items: Publication[] = publications) {
-  return items
-    .map((publication, index) => ({ publication, index }))
-    .sort((a, b) => b.publication.year - a.publication.year || a.index - b.index)
-    .slice(0, limit)
-    .map(({ publication }) => publication);
 }
 
 export function getPublicationSignalStats(items: Publication[] = publications) {
   return publicationSignals.map((signal) => ({
     ...signal,
     count: items.filter((publication) => signal.pattern.test(`${publication.title} ${publication.venue}`)).length,
-  }));
-}
-
-export function getProfilePublicationCounts(items: Publication[] = publications) {
-  return scholarProfiles.map((profile) => ({
-    key: profile.key,
-    name: profile.name,
-    count: items.filter((publication) => publication.profiles.includes(profile.key)).length,
   }));
 }

@@ -54,6 +54,14 @@ export const newsItems: NewsItem[] = [
     href: "https://doi.org/10.1038/s41467-026-78833-x",
   },
   {
+    id: "large-language-models-hearing-care-preprint",
+    date: "2026-10-18",
+    type: "Publication",
+    title: "Preprint: Large Language Models in Hearing Care",
+    summary: "A scoping review of how large language models are being evaluated in hearing care. Posted on Research Square, not peer reviewed.",
+    href: "https://doi.org/10.21203/rs.3.rs-11384026/v1",
+  },
+  {
     id: "multimodal-ai-audiometry-reporting",
     date: "2026-10-01",
     type: "Publication",
@@ -68,7 +76,7 @@ export const newsItems: NewsItem[] = [
     type: "Publication",
     title: "Preprint: a bilingual AI audiologist evaluated in simulated consultations",
     summary:
-      "An arXiv preprint describing rubric-guided consultation policies and a blinded evaluation using simulated cases. This work has not been peer reviewed.",
+      "An arXiv preprint on a bilingual AI audiologist evaluated in simulated consultations. Version 2 was posted on October 13, 2026. This work has not been peer reviewed.",
     href: "https://arxiv.org/abs/2609.32220",
   },
   {
