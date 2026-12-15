@@ -9,6 +9,8 @@ export type Publication = {
   year: number;
   citations: number | null;
   profiles: ProfileKey[];
+  // Profile-specific Google Scholar IDs for verified English journal articles.
+  scholarArticleIds?: Partial<Record<ProfileKey, string>>;
   url?: string;
   kind?: "preprint" | "abstract" | "thesis";
   corresponding?: ProfileKey[];
@@ -73,6 +75,7 @@ export const publications: Publication[] = [
     citations: null,
     profiles: ["Shang"],
     url: "https://doi.org/10.1177/23312165261515556",
+    scholarArticleIds: { Shang: "_kc_bZDykSQC" },
   },
   {
     title: "Mindfulness-Based Interventions for Tinnitus Distress: A Systematic Review, Meta-Analysis, and Appraisal of Intervention Reporting",
@@ -83,6 +86,7 @@ export const publications: Publication[] = [
     profiles: ["Shang"],
     corresponding: ["Shang"],
     url: "https://doi.org/10.1044/2026_JSLHR-26-00341",
+    scholarArticleIds: { Shang: "ULOm3_A8WrAC" },
   },
   {
     title: "The incremental contribution of extended high-frequency thresholds to speech-in-noise performance",
@@ -92,6 +96,7 @@ export const publications: Publication[] = [
     citations: null,
     profiles: ["Shang"],
     url: "https://doi.org/10.1016/j.heares.2026.109868",
+    scholarArticleIds: { Shang: "Zph67rFs4hoC" },
   },
   {
     title: "A randomized trial of supported versus self-fitting over-the-counter hearing aids in older adults",
@@ -101,6 +106,7 @@ export const publications: Publication[] = [
     citations: null,
     profiles: ["Shang"],
     url: "https://doi.org/10.1038/s41467-026-78833-x",
+    scholarArticleIds: { Shang: "kNdYIx-mwKoC" },
   },
   {
     title: "Audiologist-Guided Multimodal AI for Pure-Tone Audiometry and Tympanometry Interpretation and Reporting",
@@ -111,6 +117,7 @@ export const publications: Publication[] = [
     profiles: ["Shang", "Dicky"],
     corresponding: ["Shang"],
     url: "https://doi.org/10.1007/s10916-026-02463-5",
+    scholarArticleIds: { Shang: "3fE2CSJIrl8C" },
   },
   {
     title: "A bilingual AI audiologist built through rubric-guided playbook induction outperforms human audiologists in a blinded evaluation of simulated cases",
@@ -130,6 +137,7 @@ export const publications: Publication[] = [
     citations: null,
     profiles: ["Shang", "Dicky"],
     url: "https://doi.org/10.2196/94755",
+    scholarArticleIds: { Shang: "5nxA0vEk-isC" },
   },
   {
     title: "From policy debate to empirical evidence: a proof-of-concept bibliometric and LLM-assisted abstract-level content analysis of OTC hearing aid research before and after FDA regulation",
@@ -140,6 +148,7 @@ export const publications: Publication[] = [
     profiles: ["Shang", "Dicky"],
     corresponding: ["Shang"],
     url: "https://doi.org/10.1080/14992027.2026.2720841",
+    scholarArticleIds: { Shang: "0EnyYjriUFMC" },
   },
   {
     title: "Development of the Mandarin Version of the Hearing and Functioning in Everyday Life Questionnaire",
@@ -150,6 +159,7 @@ export const publications: Publication[] = [
     profiles: ["Shang"],
     corresponding: ["Shang"],
     url: "https://doi.org/10.1044/2026_JSLHR-25-00604",
+    scholarArticleIds: { Shang: "hqOjcs7Dif8C" },
   },
   {
     title: "Integrated digit-in-noise testing for hearing and cognitive screening",
@@ -160,6 +170,7 @@ export const publications: Publication[] = [
     profiles: ["Shang"],
     corresponding: ["Shang"],
     url: "https://doi.org/10.1002/alz.71787",
+    scholarArticleIds: { Shang: "UebtZRa9Y70C" },
   },
   {
     title: "Family needs of preschool children with hearing loss in a multi-provincial service-connected sample in China: a cross-sectional survey",
@@ -179,6 +190,7 @@ export const publications: Publication[] = [
     profiles: ["Shang", "Dicky"],
     corresponding: ["Shang", "Dicky"],
     url: "https://doi.org/10.3390/audiolres16040111",
+    scholarArticleIds: { Shang: "Se3iqnhoufwC" },
   },
   {
     title: "Democratizing Audiology Education: How Generative Artificial Intelligence Can Bridge the Global Resource Gap",
@@ -189,6 +201,7 @@ export const publications: Publication[] = [
     profiles: ["Shang", "Dicky"],
     corresponding: ["Shang"],
     url: "https://doi.org/10.1097/01.HJ.0001193528.25979.17",
+    scholarArticleIds: { Shang: "roLk4NBRz8UC" },
   },
   {
     title: "Perspectives of audiologists in China on artificial intelligence in clinical practice and professional identity: a qualitative study",
@@ -198,6 +211,7 @@ export const publications: Publication[] = [
     citations: 0,
     profiles: ["Shang", "Dicky"],
     url: "https://doi.org/10.1186/s12909-026-09223-6",
+    scholarArticleIds: { Shang: "LkGwnXOMwfcC" },
   },
   {
     title: "Effects of second language exposure on the integrated digits-in-noise test in Cantonese non-native speakers with normal hearing",
@@ -207,6 +221,7 @@ export const publications: Publication[] = [
     citations: 1,
     profiles: ["Shang"],
     url: "https://doi.org/10.1080/14992027.2026.2650507",
+    scholarArticleIds: { Shang: "_FxGoFyzp5QC" },
   },
   {
     title: "Now Is the Era When Everyone Can Easily Measure and Monitor Hearing",
@@ -217,6 +232,7 @@ export const publications: Publication[] = [
     profiles: ["Shang"],
     corresponding: ["Shang"],
     url: "https://doi.org/10.1097/01.HJ.0001180728.99038.a7",
+    scholarArticleIds: { Shang: "ufrVoPGSRksC" },
   },
   {
     title: "Evaluation of AI chatbots in hearing health: model timeliness and prompt design matter",
@@ -227,6 +243,7 @@ export const publications: Publication[] = [
     profiles: ["Shang", "Dicky"],
     corresponding: ["Shang"],
     url: "https://doi.org/10.1080/14992027.2025.2606193",
+    scholarArticleIds: { Shang: "eQOLeE2rZwMC" },
   },
   {
     title: "Reference-aware SFM layers for intrusive intelligibility prediction",
@@ -261,6 +278,7 @@ export const publications: Publication[] = [
     citations: 5,
     profiles: ["Shang"],
     url: "https://doi.org/10.1093/ageing/afaf009",
+    scholarArticleIds: { Shang: "Tyk-4Ss8FVUC" },
   },
   {
     title: "The effect of dialect and accent on digit perception in noise in young listeners with normal hearing",
@@ -270,6 +288,7 @@ export const publications: Publication[] = [
     citations: 3,
     profiles: ["Shang"],
     url: "https://doi.org/10.1044/2025_JSLHR-24-00472",
+    scholarArticleIds: { Shang: "W7OEmFMy1HYC" },
   },
   {
     title: "Evaluating psychometric properties of the Cantonese integrated Digit-in-Noise Test: perhaps the 2-digit sequence can also be used for hearing screening",
@@ -280,6 +299,7 @@ export const publications: Publication[] = [
     profiles: ["Shang"],
     corresponding: ["Shang"],
     url: "https://doi.org/10.1080/14992027.2024.2424877",
+    scholarArticleIds: { Shang: "zYLM7Y9cAGgC" },
   },
   {
     title: "Effects of speaker voice and digit optimization on the recognition of digits in noise by normal hearing and cochlear implant listeners",
@@ -310,6 +330,7 @@ export const publications: Publication[] = [
     profiles: ["Shang"],
     corresponding: ["Shang"],
     url: "https://doi.org/10.1044/2025_AJA-24-00264",
+    scholarArticleIds: { Shang: "YsMSGLbcyi4C" },
   },
   {
     title: "Unveiling the best practices for applying speech foundation models to speech intelligibility prediction for hearing-impaired people",
@@ -353,6 +374,7 @@ export const publications: Publication[] = [
     citations: 28,
     profiles: ["Shang", "Dicky"],
     url: "https://doi.org/10.2196/55595",
+    scholarArticleIds: { Shang: "qjMakFHDy7sC" },
   },
   {
     title: "Development of the Mandarin digit-in-noise test and examination of the effect of the number of digits used in the test",
@@ -362,6 +384,7 @@ export const publications: Publication[] = [
     citations: 19,
     profiles: ["Shang"],
     url: "https://doi.org/10.1097/AUD.0000000000001447",
+    scholarArticleIds: { Shang: "u-x6o8ySG0sC" },
   },
   {
     title: "An exploration of the memory performance in older adult hearing aid users on the integrated digit-in-noise test",
@@ -371,6 +394,7 @@ export const publications: Publication[] = [
     citations: 6,
     profiles: ["Shang"],
     url: "https://doi.org/10.1177/23312165241253653",
+    scholarArticleIds: { Shang: "UeHWp8X0CEIC" },
   },
   {
     title: "Development of the Mandarin reading span test and confirmation of its relationship with speech perception in noise",
@@ -381,6 +405,7 @@ export const publications: Publication[] = [
     profiles: ["Shang"],
     corresponding: ["Shang"],
     url: "https://doi.org/10.1080/14992027.2024.2305685",
+    scholarArticleIds: { Shang: "9yKSN-GCB0IC" },
   },
   {
     title: "Recommendations for expanding the clinical role of audiologists in hospitals in Mainland China: insights from a survey-based study",
@@ -391,6 +416,7 @@ export const publications: Publication[] = [
     profiles: ["Shang", "Dicky"],
     corresponding: ["Shang"],
     url: "https://doi.org/10.1044/2024_PERSP-24-00080",
+    scholarArticleIds: { Shang: "IjCSPb-OGe4C" },
   },
   {
     title: "ABO blood group and cochlear function: evidence from a large sample size study",
@@ -443,6 +469,7 @@ export const publications: Publication[] = [
     citations: 22,
     profiles: ["Shang"],
     url: "https://doi.org/10.1177/2331216521997610",
+    scholarArticleIds: { Shang: "d1gkVwhDpl0C" },
   },
   {
     title: "Auditory inspired machine learning techniques can improve speech intelligibility and quality for hearing-impaired listeners",
@@ -452,6 +479,7 @@ export const publications: Publication[] = [
     citations: 44,
     profiles: ["Shang"],
     url: "https://doi.org/10.1121/1.4977197",
+    scholarArticleIds: { Shang: "u5HHmVD_uO8C" },
   },
 ];
 

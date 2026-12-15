@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ArrowUp, ArrowUpRight, AudioLines, BrainCircuit, FileDown, Mail, MessagesSquare } from "lucide-react";
+import { ArrowRight, ArrowUp, ArrowUpRight, AudioLines, BrainCircuit, Mail, MessagesSquare } from "lucide-react";
 import { absoluteUrl } from "../data/site";
 import { awards, education, featuredDois, personalPublications, profile, service, type ProfileEntry } from "../data/shang";
 import { newsItems, sortNews } from "../data/news";
@@ -11,7 +11,7 @@ import styles from "./profile.module.css";
 
 const canonical = absoluteUrl(profile.path);
 const title = `${profile.name}, PhD | ${profile.title} at HKU`;
-const description = `${profile.name} (${profile.chineseName}), ${profile.title} at ${profile.affiliation}. AI in hearing care, digital hearing assessment and cognitive hearing science.`;
+const description = `${profile.name} (${profile.chineseName}), researcher and clinical audiologist at ${profile.affiliation}. Cognitive audiology, hearing assessment and AI in hearing care.`;
 const shareImage = absoluteUrl("/images/teams/shangqiguo-wang-profile.png");
 
 export const profileMetadata: Metadata = {
@@ -79,7 +79,7 @@ export function ShangProfile() {
           <a href={profile.facultyUrl}>{profile.faculty}</a>, <span>{profile.affiliation}</span>
         </div>
         <p className={styles.lead}>
-          I’m an audiologist and hearing scientist. I study how AI can help clinicians interpret hearing tests and explain results to patients. I also develop digital tools to assess how people follow speech in noise and communicate in everyday life.
+          I’m a researcher and clinical audiologist. I study how hearing and memory work together, develop hearing tests and explore how AI can support clinical decisions. My goal is to use digital tools to bring high-quality hearing care to more people, especially where resources are limited.
         </p>
         <div className={styles.contacts}>
           <a className={styles.mail} href={`mailto:${profile.email}`}><Mail size={17} aria-hidden />{profile.email}</a>
@@ -89,7 +89,7 @@ export function ShangProfile() {
         </div>
       </header>
 
-      <ProfileNav cv={profile.cv} url={profile.shortUrl} />
+      <ProfileNav url={profile.shortUrl} />
 
       <section className={styles.block} id="research">
         <h2>Research</h2>
@@ -118,8 +118,6 @@ export function ShangProfile() {
       <section id="publications" className={styles.block}>
         <PublicationsList papers={personalPublications} featured={featuredDois} />
         <div className={styles.paperLinks}>
-          <a href="https://hub.hku.hk/browse?type=author&value=Wang%2C+Shangqiguo">HKU Scholars Hub <ArrowUpRight size={16} aria-hidden /></a>
-          <Link href="/publications/">Group publications <ArrowRight size={16} aria-hidden /></Link>
           <a href={profile.googleScholar}>Google Scholar <ArrowUpRight size={16} aria-hidden /></a>
         </div>
       </section>
@@ -137,10 +135,14 @@ export function ShangProfile() {
       </section>
 
       <section id="background" className={`${styles.block} ${styles.split}`}>
-        <h2>Background</h2>
+        <div className={styles.bioHeading}>
+          <h2 id="bio">Biography</h2>
+          <CopyAction text={profile.bio} label="Copy short bio" />
+        </div>
         <div className={styles.prose}>
-          <p>I am a {profile.title} at {profile.affiliation}, where I also undertook postdoctoral research in the <a href={profile.unitUrl}>{profile.unit}</a>. I am an affiliate researcher with the <a href={profile.labUrl}>Virtual Hearing Lab</a>, a collaboration between the University of Colorado and the University of Pretoria.</p>
-          <p>Before my PhD, I worked as a clinical audiologist in Singapore and Beijing. During my doctorate I spent six months at the <a href="https://www.deephearinglab.com/">Deep Hearing Lab</a> in the University of Cambridge’s MRC Cognition and Brain Sciences Unit. In 2025, I took part in the Johns Hopkins Cochlear Center Fellows Program in Aging, Hearing, and Public Health in Shanghai.</p>
+          <p>{profile.bio}</p>
+          <p>Before his PhD, Wang worked as a clinical audiologist in Singapore and Beijing. During his doctoral studies, he spent six months at the <a href="https://www.deephearinglab.com/">Deep Hearing Lab</a> in the University of Cambridge’s MRC Cognition and Brain Sciences Unit. He later conducted postdoctoral research in HKU’s <a href={profile.unitUrl}>{profile.unit}</a>.</p>
+          <p>Wang is an affiliate researcher with the <a href={profile.labUrl}>Virtual Hearing Lab</a>, a collaboration between the University of Colorado and the University of Pretoria. In 2025, he took part in the Johns Hopkins Cochlear Center Fellows Program in Aging, Hearing, and Public Health in Shanghai.</p>
           <dl className={styles.education}>
             {education.map(([degree, school]) => <div key={degree}><dt>{degree}</dt><dd>{school}</dd></div>)}
           </dl>
@@ -154,16 +156,6 @@ export function ShangProfile() {
       <section className={`${styles.block} ${styles.split}`} id="service">
         <h2>Professional service</h2>
         <RecordList entries={service} />
-      </section>
-      <section className={`${styles.block} ${styles.split}`} id="bio">
-        <h2>Short bio</h2>
-        <div className={styles.prose}>
-          <p>{profile.bio}</p>
-          <div className={styles.bioActions}>
-            <CopyAction text={profile.bio} label="Copy bio" />
-            <a href={profile.cv} download="Shangqiguo-Wang-Short-CV.pdf"><FileDown size={17} aria-hidden />Short CV (PDF)</a>
-          </div>
-        </div>
       </section>
       <footer className={styles.end}>
         <p>Personal academic profile maintained by {profile.name}.</p>

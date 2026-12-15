@@ -14,11 +14,12 @@ export const profile = {
   photo: `/images/teams/${shang.photo}`,
   path: `/teams/${shang.slug}/`,
   shortUrl: absoluteUrl("/sqgwang/"),
-  cv: "/files/shang_wang_cv.pdf",
-  bio: `Shangqiguo (Shang) Wang, PhD, is a ${shang.title} in the Faculty of Education at ${shang.affiliation}. A clinical audiologist by training, he studies how artificial intelligence can support hearing care and how digital tests can measure listening difficulties in everyday life. His work includes the integrated Digit-in-Noise Test (iDIN), the Mandarin Hearing and Functioning in Everyday Life Questionnaire, and the evaluation of large language models in clinical audiology. He serves on the Executive Board of the Computational Audiology Network.`,
+  bio: `Shangqiguo (Shang) Wang, PhD, is a researcher and clinical audiologist. He is a ${shang.title} in the Faculty of Education at ${shang.affiliation}. His research focuses on cognitive audiology, the development of hearing tests and the use of artificial intelligence in hearing care. He develops digital tools to improve the quality of hearing care and make it accessible to more people, particularly in settings with limited resources.`,
 };
 
-export const personalPublications = publications.filter(paper => paper.profiles.includes("Shang"));
+export const personalPublications = publications.filter(paper =>
+  paper.profiles.includes("Shang") && paper.scholarArticleIds?.Shang && !paper.kind
+);
 export const featuredDois = [
   "10.1007/s10916-026-02463-5",
   "10.1002/alz.71787",

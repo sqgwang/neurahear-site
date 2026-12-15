@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, Check, Copy, FileDown, Link2, Search } from "lucide-react";
+import { ArrowUpRight, Check, Copy, Link2, Search } from "lucide-react";
 import type { Publication } from "../data/publications";
 import styles from "./profile.module.css";
 
 const sections = [
   ["research", "Research"], ["publications", "Publications"], ["news", "Recent work"],
-  ["background", "Background"], ["awards", "Awards"], ["service", "Service"], ["bio", "Short bio"],
+  ["background", "Biography"], ["awards", "Awards"], ["service", "Service"],
 ];
 
 export function CopyAction({ label, text, url = false }: { label: string; text: string; url?: boolean }) {
@@ -43,14 +43,14 @@ export function CopyAction({ label, text, url = false }: { label: string; text: 
   );
 }
 
-export function ProfileNav({ cv, url }: { cv: string; url: string }) {
+export function ProfileNav({ url }: { url: string }) {
   const [active, setActive] = useState("");
   useEffect(() => {
     const targets = sections.map(([id]) => document.getElementById(id));
     const update = () => {
       const bottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
       const current = targets.filter(section => section && section.getBoundingClientRect().top <= 160).pop();
-      setActive(bottom ? "bio" : current?.id ?? "");
+      setActive(bottom ? sections[sections.length - 1][0] : current?.id ?? "");
     };
     update();
     window.addEventListener("scroll", update, { passive: true });
@@ -73,15 +73,10 @@ export function ProfileNav({ cv, url }: { cv: string; url: string }) {
         <option value="">Overview</option>
         {sections.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
       </select>
-      <div className={styles.resources}>
-        <a href={cv} download="Shangqiguo-Wang-Short-CV.pdf"><FileDown size={17} aria-hidden />Short CV</a>
-        <CopyAction text={url} label="Copy link" url />
-      </div>
+      <CopyAction text={url} label="Copy link" url />
     </nav>
   );
 }
-
-const labels = { preprint: "Preprint · not peer reviewed", abstract: "Conference abstract", thesis: "PhD thesis" };
 
 export function PublicationsList({ papers, featured }: { papers: Publication[]; featured: string[] }) {
   const [all, setAll] = useState(false);
@@ -91,7 +86,7 @@ export function PublicationsList({ papers, featured }: { papers: Publication[]; 
   const selected = featured.map(doi => papers.find(paper => paper.url === "https://doi.org/" + doi)).filter(p => p !== undefined);
   const terms = query.toLowerCase().trim().split(/\s+/);
   const visible = all ? papers.filter(paper => {
-    const entry = [paper.title, paper.authors, paper.venue, paper.url, paper.year, paper.kind && labels[paper.kind]].join(" ").toLowerCase();
+    const entry = [paper.title, paper.authors, paper.venue, paper.url, paper.year].join(" ").toLowerCase();
     return (!year || String(paper.year) === year) && terms.every(term => entry.includes(term));
   }) : selected;
 
@@ -119,7 +114,6 @@ export function PublicationsList({ papers, featured }: { papers: Publication[]; 
         {visible.map(paper => <li key={paper.url ?? paper.title}>
           <span>{paper.year}</span>
           <div>
-            {paper.kind && <p className={styles.kind}>{labels[paper.kind]}</p>}
             <h3>{paper.url ? <a href={paper.url} target="_blank" rel="noopener noreferrer">{paper.title}<ArrowUpRight size={19} aria-hidden /></a> : paper.title}</h3>
             <p className={styles.authors}>{paper.authors.split(/(\bS(?:QG)? Wang\b|\bW Shangqiguo\b)/g).map((author, index) =>
               author === "S Wang" || author === "SQG Wang" || author === "W Shangqiguo" ?
