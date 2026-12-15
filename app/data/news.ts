@@ -14,6 +14,46 @@ export const RECENT_NEWS_MONTHS = 6;
 
 export const newsItems: NewsItem[] = [
   {
+    id: "shangqiguo-wang-profile",
+    date: "2026-12-15",
+    type: "Group update",
+    title: "Shangqiguo Wang’s academic profile is now on NeuraHear",
+    summary: "Explore Shang’s work on AI in hearing care, hearing and cognition, and digital assessment at The University of Hong Kong.",
+    href: "/teams/shang-wang/",
+  },
+  {
+    id: "audible-contrast-threshold",
+    date: "2026-12-08",
+    type: "Publication",
+    title: "How does auditory contrast sensitivity vary with age and hearing?",
+    summary: "A study in Trends in Hearing evaluates the Audible Contrast Threshold test across a range of ages and hearing thresholds.",
+    href: "https://doi.org/10.1177/23312165261515556",
+  },
+  {
+    id: "tinnitus-mindfulness",
+    date: "2026-11-16",
+    type: "Publication",
+    title: "Mindfulness and tinnitus distress",
+    summary: "A systematic review in JSLHR examines the evidence for mindfulness interventions and how clearly studies describe them.",
+    href: "https://doi.org/10.1044/2026_JSLHR-26-00341",
+  },
+  {
+    id: "extended-high-frequency-speech",
+    date: "2026-11-11",
+    type: "Publication",
+    title: "What can extended high frequencies tell us about listening in noise?",
+    summary: "A Hearing Research study asks what extended high-frequency audiometry adds to conventional hearing tests.",
+    href: "https://doi.org/10.1016/j.heares.2026.109868",
+  },
+  {
+    id: "hearing-aid-fitting-trial",
+    date: "2026-10-19",
+    type: "Publication",
+    title: "Support for older adults fitting over-the-counter hearing aids",
+    summary: "A randomized trial in Nature Communications compares self-fitting with support from primary care physicians or remote audiologists.",
+    href: "https://doi.org/10.1038/s41467-026-78833-x",
+  },
+  {
     id: "multimodal-ai-audiometry-reporting",
     date: "2026-10-01",
     type: "Publication",

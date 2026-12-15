@@ -4,11 +4,11 @@ import { absoluteUrl, primarySiteRoutes } from "./data/site";
 export const dynamic = "force-static";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const lastModified = new Date("2026-05-20T00:00:00+08:00");
+  const updated = new Set(["/", "/teams/", "/teams/shang-wang/", "/publications/", "/news/"]);
 
   return primarySiteRoutes.map((route) => ({
     url: absoluteUrl(route.path),
-    lastModified,
+    lastModified: new Date(updated.has(route.path) ? "2026-12-15" : "2026-05-20T00:00:00+08:00"),
     changeFrequency: route.changeFrequency,
     priority: route.priority,
   }));

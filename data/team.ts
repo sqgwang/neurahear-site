@@ -26,6 +26,7 @@ export type Member = {
 import teamData from './team.json'
 
 export const members: Member[] = teamData as Member[]
+export const shang = teamData.find(member => member.slug === 'shang-wang')!
 
 export function initials(name: string) {
   return name

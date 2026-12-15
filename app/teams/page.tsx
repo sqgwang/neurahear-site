@@ -87,7 +87,7 @@ export default function TeamsPage() {
                   {content}
                 </a>
               ) : (
-                <Link href={`/teams/${slugify(member.name)}/`} className="card group block h-full p-4 text-center no-underline">
+                <Link href={`/teams/${member.slug ?? slugify(member.name)}/`} className="card group block h-full p-4 text-center no-underline">
                   {content}
                 </Link>
               )}

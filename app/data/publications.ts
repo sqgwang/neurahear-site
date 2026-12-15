@@ -1,3 +1,5 @@
+import { shang } from "@/data/team";
+
 export type ProfileKey = "Shang" | "Dicky";
 
 export type Publication = {
@@ -8,10 +10,11 @@ export type Publication = {
   citations: number | null;
   profiles: ProfileKey[];
   url?: string;
-  kind?: "preprint";
+  kind?: "preprint" | "abstract" | "thesis";
+  corresponding?: ProfileKey[];
 };
 
-export const PUBLICATIONS_LAST_UPDATED = "October 4, 2026";
+export const PUBLICATIONS_LAST_UPDATED = "December 15, 2026";
 export const SCHOLAR_METRICS_LAST_UPDATED = "September 4, 2026";
 
 export const scholarProfiles: Array<{
@@ -24,11 +27,11 @@ export const scholarProfiles: Array<{
 }> = [
   {
     key: "Shang",
-    name: "Shangqiguo Wang",
-    role: "Post-doctoral Fellow, University of Hong Kong",
+    name: shang.name,
+    role: `${shang.title}, ${shang.affiliation}`,
     citations: 142,
     listed: 23,
-    url: "https://scholar.google.com/citations?user=V9WkSfkAAAAJ&hl=en",
+    url: shang.googleScholar,
   },
   {
     key: "Dicky",
@@ -51,7 +54,7 @@ export const publicationSignals = [
     key: "assessment",
     label: "Digital assessment",
     description: "Hearing screening, DIN/iDIN, speech-in-noise, cognitive screening, monitoring, and PROM-related assessment.",
-    pattern: /(digit|idin|screening|assessment|measure|monitor|speech perception|speech recognition|reading span|functioning|questionnaire)/i,
+    pattern: /(digit|idin|screening|assessment|measure|monitor|speech perception|speech recognition|speech-in-noise|audible contrast threshold|reading span|functioning|questionnaire)/i,
   },
   {
     key: "health-services",
@@ -63,12 +66,50 @@ export const publicationSignals = [
 
 export const publications: Publication[] = [
   {
+    title: "Clinical Evaluation of the Audible Contrast Threshold Test Across Age and Hearing Sensitivity",
+    authors: "W Jiang, C Shen, Y Wang, X Lai, M Chen, J Qiu, W Lan, L Dai, MA Wang, Z Yan, W Liu, S Santurette, S Wang",
+    venue: "Trends in Hearing 30, 23312165261515556",
+    year: 2026,
+    citations: null,
+    profiles: ["Shang"],
+    url: "https://doi.org/10.1177/23312165261515556",
+  },
+  {
+    title: "Mindfulness-Based Interventions for Tinnitus Distress: A Systematic Review, Meta-Analysis, and Appraisal of Intervention Reporting",
+    authors: "S Wang, X Dai, S Huang, Y Chen",
+    venue: "Journal of Speech, Language, and Hearing Research 69(12), 6471-6491",
+    year: 2026,
+    citations: null,
+    profiles: ["Shang"],
+    corresponding: ["Shang"],
+    url: "https://doi.org/10.1044/2026_JSLHR-26-00341",
+  },
+  {
+    title: "The incremental contribution of extended high-frequency thresholds to speech-in-noise performance",
+    authors: "S Wang, C Shen, Y Wang, X Lai, M Chen, J Qiu, W Lan, L Dai, W Liu, W Jiang",
+    venue: "Hearing Research 483, 109868 (online 2026, January 2027 issue)",
+    year: 2026,
+    citations: null,
+    profiles: ["Shang"],
+    url: "https://doi.org/10.1016/j.heares.2026.109868",
+  },
+  {
+    title: "A randomized trial of supported versus self-fitting over-the-counter hearing aids in older adults",
+    authors: "F Jiang, S Chen, A Dayimu, B Gopinath, Q Dong, DMP Jayakody, S Wang, Y Jia, AS Ssemata, C Opondo, Q Louw, S Shang, Y Yao, X Fu, H Wang, J Feng, H Zhang, L Xu",
+    venue: "Nature Communications 17, 12100",
+    year: 2026,
+    citations: null,
+    profiles: ["Shang"],
+    url: "https://doi.org/10.1038/s41467-026-78833-x",
+  },
+  {
     title: "Audiologist-Guided Multimodal AI for Pure-Tone Audiometry and Tympanometry Interpretation and Reporting",
     authors: "X Wu, X Shen, C Mo, S Shao, J Wang, S Wang",
     venue: "Journal of Medical Systems 50, 140",
     year: 2026,
     citations: null,
     profiles: ["Shang", "Dicky"],
+    corresponding: ["Shang"],
     url: "https://doi.org/10.1007/s10916-026-02463-5",
   },
   {
@@ -97,15 +138,17 @@ export const publications: Publication[] = [
     year: 2026,
     citations: 0,
     profiles: ["Shang", "Dicky"],
+    corresponding: ["Shang"],
     url: "https://doi.org/10.1080/14992027.2026.2720841",
   },
   {
     title: "Development of the Mandarin Version of the Hearing and Functioning in Everyday Life Questionnaire",
     authors: "S Wang, Z Zheng, L Zhang, C Pang, H Zhao, W Jiang, Q Meng, Y Chen, LLN Wong, E Karlsson",
-    venue: "Journal of Speech, Language, and Hearing Research, 1-17",
+    venue: "Journal of Speech, Language, and Hearing Research 69(10), 5109-5125",
     year: 2026,
     citations: 0,
     profiles: ["Shang"],
+    corresponding: ["Shang"],
     url: "https://doi.org/10.1044/2026_JSLHR-25-00604",
   },
   {
@@ -115,6 +158,7 @@ export const publications: Publication[] = [
     year: 2026,
     citations: 0,
     profiles: ["Shang"],
+    corresponding: ["Shang"],
     url: "https://doi.org/10.1002/alz.71787",
   },
   {
@@ -133,6 +177,7 @@ export const publications: Publication[] = [
     year: 2026,
     citations: 0,
     profiles: ["Shang", "Dicky"],
+    corresponding: ["Shang", "Dicky"],
     url: "https://doi.org/10.3390/audiolres16040111",
   },
   {
@@ -142,7 +187,8 @@ export const publications: Publication[] = [
     year: 2026,
     citations: 0,
     profiles: ["Shang", "Dicky"],
-    url: "https://www.deepdyve.com/lp/wolters-kluwer/democratizing-audiology-education-how-generative-artificial-QbOcHtCI0N",
+    corresponding: ["Shang"],
+    url: "https://doi.org/10.1097/01.HJ.0001193528.25979.17",
   },
   {
     title: "Perspectives of audiologists in China on artificial intelligence in clinical practice and professional identity: a qualitative study",
@@ -165,11 +211,12 @@ export const publications: Publication[] = [
   {
     title: "Now Is the Era When Everyone Can Easily Measure and Monitor Hearing",
     authors: "S Wang, HE Cullington, NS Reed",
-    venue: "The Hearing Journal 79(2), 4-5",
+    venue: "The Hearing Journal 79(2), 1-3",
     year: 2026,
     citations: 0,
     profiles: ["Shang"],
-    url: "https://doi.org/10.1097/01.HJ.0001180732.92232.39",
+    corresponding: ["Shang"],
+    url: "https://doi.org/10.1097/01.HJ.0001180728.99038.a7",
   },
   {
     title: "Evaluation of AI chatbots in hearing health: model timeliness and prompt design matter",
@@ -178,6 +225,7 @@ export const publications: Publication[] = [
     year: 2026,
     citations: 1,
     profiles: ["Shang", "Dicky"],
+    corresponding: ["Shang"],
     url: "https://doi.org/10.1080/14992027.2025.2606193",
   },
   {
@@ -221,6 +269,7 @@ export const publications: Publication[] = [
     year: 2025,
     citations: 2,
     profiles: ["Shang"],
+    corresponding: ["Shang"],
     url: "https://doi.org/10.1080/14992027.2024.2424877",
   },
   {
@@ -237,6 +286,8 @@ export const publications: Publication[] = [
     title: "Integrated Digit-in-Noise Test: A Rapid Screening Tool for Hearing and Cognitive Function",
     authors: "L Wong, J Tung, S Wang",
     venue: "Innovation in Aging 9(Supplement_2), igaf122.4334",
+    kind: "abstract",
+    url: "https://doi.org/10.1093/geroni/igaf122.4334",
     year: 2025,
     citations: 0,
     profiles: ["Shang"],
@@ -248,6 +299,7 @@ export const publications: Publication[] = [
     year: 2025,
     citations: 0,
     profiles: ["Shang"],
+    corresponding: ["Shang"],
     url: "https://doi.org/10.1044/2025_AJA-24-00264",
   },
   {
@@ -318,6 +370,7 @@ export const publications: Publication[] = [
     year: 2024,
     citations: 4,
     profiles: ["Shang"],
+    corresponding: ["Shang"],
     url: "https://doi.org/10.1080/14992027.2024.2305685",
   },
   {
@@ -327,6 +380,7 @@ export const publications: Publication[] = [
     year: 2024,
     citations: 5,
     profiles: ["Shang", "Dicky"],
+    corresponding: ["Shang"],
     url: "https://doi.org/10.1044/2024_PERSP-24-00080",
   },
   {
@@ -341,6 +395,7 @@ export const publications: Publication[] = [
     title: "Development and validation of a Mandarin digit-in-noise test for screening hearing and cognitive function",
     authors: "S Wang",
     venue: "HKU Theses Online (HKUTO)",
+    kind: "thesis",
     year: 2023,
     citations: 1,
     profiles: ["Shang"],
@@ -373,7 +428,7 @@ export const publications: Publication[] = [
   },
   {
     title: "Auditory inspired machine learning techniques can improve speech intelligibility and quality for hearing-impaired listeners",
-    authors: "JJM Monaghan, T Goehring, X Yang, F Bolner, S Wang, M Wright, MCM Wright, S Bleeck",
+    authors: "JJM Monaghan, T Goehring, X Yang, F Bolner, S Wang, MCM Wright, S Bleeck",
     venue: "The Journal of the Acoustical Society of America 141(3), 1985-1998",
     year: 2017,
     citations: 44,

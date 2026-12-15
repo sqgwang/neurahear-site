@@ -33,7 +33,7 @@ export const primarySiteRoutes = [
   { path: "/projects/ai-hearing-care/", priority: 0.8, changeFrequency: "monthly" },
   { path: "/projects/hearing-healthcare-china/", priority: 0.6, changeFrequency: "monthly" },
   { path: "/teams/", priority: 0.7, changeFrequency: "monthly" },
-  { path: "/teams/shang-wang/", priority: 0.6, changeFrequency: "monthly" },
+  { path: "/teams/shang-wang/", priority: 0.9, changeFrequency: "monthly" },
   { path: "/teams/dicky-mo/", priority: 0.6, changeFrequency: "monthly" },
   { path: "/contact/", priority: 0.7, changeFrequency: "monthly" },
   { path: "/tools/", priority: 0.9, changeFrequency: "weekly" },

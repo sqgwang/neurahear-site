@@ -1,3 +1,4 @@
+import Link from "next/link";
 import {
   PUBLICATIONS_LAST_UPDATED,
   SCHOLAR_METRICS_LAST_UPDATED,
@@ -55,8 +56,8 @@ export default function Publications() {
         <div className="eyebrow">Publication record updated / {PUBLICATIONS_LAST_UPDATED}</div>
         <h1>Publications</h1>
         <p className="mt-5 max-w-3xl text-lg text-neutral-700">
-          Research outputs from Shangqiguo Wang and Changgeng Mo, checked against publisher records,
-          preprint repositories, and Google Scholar. Preprints are labelled separately.
+          Research outputs from <Link href="/teams/shang-wang/" className="link">Shangqiguo Wang</Link> and <Link href="/teams/dicky-mo/" className="link">Changgeng Mo</Link>, checked against publisher records,
+          preprint repositories, and Google Scholar.
         </p>
         <p className="mt-3 max-w-3xl text-sm text-neutral-500">
           Google Scholar citation counts and profile totals are a snapshot from {SCHOLAR_METRICS_LAST_UPDATED}.
@@ -202,6 +203,11 @@ export default function Publications() {
                           {publication.kind === "preprint" && (
                             <span className="rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800">
                               Preprint / not peer reviewed
+                            </span>
+                          )}
+                          {(publication.kind === "abstract" || publication.kind === "thesis") && (
+                            <span className="text-xs font-semibold text-neutral-700">
+                              {publication.kind === "abstract" ? "Conference abstract" : "PhD thesis"}
                             </span>
                           )}
                           {publication.citations == null ? (

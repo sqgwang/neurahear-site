@@ -69,7 +69,7 @@ export default function Home() {
   const publicationStats = getPublicationStats();
   const toolStats = getToolStats();
   const stats = [
-    { value: String(publicationStats.total), label: "Scholar-indexed outputs" },
+    { value: String(publicationStats.total), label: "Research outputs" },
     { value: String(toolStats.assessmentPathwayCount), label: "Assessment pathways" },
     { value: "9", label: "DIN language tracks" },
   ];

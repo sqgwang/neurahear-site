@@ -3,6 +3,7 @@
 This folder keeps structured site content away from page layout code.
 
 - `publications.ts`: Google Scholar-derived publication records, profile metadata, publication stats, recent-output helpers, and research-signal summaries.
+- `shang.ts`: personal bio, research, service, and selected DOIs. The canonical profile and the short link share this content. Edit title and contact details in `data/team.json`. Only records tagged `Shang` appear on his profile.
 - `news.ts`: dated homepage and archive news items. The homepage uses the most recent six months; the archive groups the same items by year and type.
 - `tools.ts`: assessment tool registry, status legend, release notes, tool colors, and homepage tool stats.
 - `studyWorkflow.ts`: research workflow phases, data collection modes, release checklist, and study-boundary notes.
