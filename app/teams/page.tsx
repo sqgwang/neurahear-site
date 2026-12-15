@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { members, slugify, initials } from "@/data/team";
-import { createPageMetadata, siteConfig } from "../data/site";
+import { createPageMetadata } from "../data/site";
 
 export const metadata = createPageMetadata({
   title: "Team",
@@ -108,7 +108,7 @@ export default function TeamsPage() {
         <div className="surface p-5">
           <p className="kicker">Contact</p>
           <p className="mt-3 text-sm text-neutral-700">
-            For collaboration or study workflow questions, contact the group at {siteConfig.email}.
+            Get in touch about collaborations, assessment tools or study workflows.
           </p>
           <Link href="/contact/" className="btn-secondary mt-5">
             Contact page

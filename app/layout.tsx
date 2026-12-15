@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   keywords: siteConfig.keywords,
   authors: [{ name: siteConfig.organizationName, url: siteConfig.url }],
   creator: siteConfig.organizationName,
-  publisher: "The University of Hong Kong",
+  publisher: siteConfig.organizationName,
   alternates: {
     canonical: siteConfig.url,
   },
@@ -64,17 +64,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     name: siteConfig.organizationName,
     alternateName: siteConfig.name,
     url: siteConfig.url,
-    email: `mailto:${siteConfig.email}`,
     logo: absoluteUrl("/brand/neurahear-logo.svg"),
-    parentOrganization: {
-      "@type": "CollegeOrUniversity",
-      name: siteConfig.institution,
-      url: "https://www.hku.hk/",
-    },
     contactPoint: {
       "@type": "ContactPoint",
       contactType: "Research enquiries",
-      email: siteConfig.email,
+      url: absoluteUrl("/contact/"),
       availableLanguage: ["English", "Chinese"],
     },
     sameAs: [
@@ -104,7 +98,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               />
               <div>
                 <div className="text-lg font-semibold leading-tight text-neutral-950">NeuraHear</div>
-                <div className="hidden text-xs font-medium text-neutral-500 sm:block">by HK Audiology Group</div>
+                <div className="hidden text-xs font-medium text-neutral-500 sm:block">by {siteConfig.organizationName}</div>
               </div>
             </Link>
             <nav aria-label="Primary navigation" className="hidden items-center gap-1 lg:flex">
@@ -135,7 +129,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <footer className="mt-20 border-t border-stone-200 bg-white/75">
           <div className="container py-8">
             <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-              <p className="text-sm text-neutral-500">© 2026 NeuraHear by HK Audiology Group / The University of Hong Kong</p>
+              <p className="text-sm text-neutral-500">© 2026 NeuraHear by {siteConfig.organizationName}</p>
               <div className="flex flex-wrap gap-4 text-sm text-neutral-500">
                 <Link href="/publications/" className="hover:text-neutral-950 transition-colors">Publications</Link>
                 <Link href="/news/" className="hover:text-neutral-950 transition-colors">News</Link>

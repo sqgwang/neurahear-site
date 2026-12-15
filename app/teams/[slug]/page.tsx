@@ -127,7 +127,7 @@ export default async function MemberPage({ params }: { params: Promise<{ slug: s
             Background
           </h2>
           <p className="text-lg leading-relaxed mb-4 text-slate-700">
-            I hold a PhD in Auditory Science from the Faculty of Education at the University of Hong Kong, and earned my BSc in Audiology from Hallym University in South Korea. I am a licensed audiologist in South Korea and conducted postdoctoral research in the Department of Otorhinolaryngology, Head and Neck Surgery at the Chinese University of Hong Kong.
+            I hold a PhD in Auditory Science and earned my BSc in Audiology from Hallym University in South Korea. I am a licensed audiologist in South Korea and conducted postdoctoral research in the Department of Otorhinolaryngology, Head and Neck Surgery at the Chinese University of Hong Kong.
           </p>
           <p className="text-lg leading-relaxed text-slate-700">
             As someone with bilateral severe hearing loss and extensive personal experience as a hearing aid user, I bring both professional expertise and lived experience to my research, informing a more nuanced and patient-centered approach to audiology innovation.

@@ -1,6 +1,8 @@
 import Link from "next/link";
+import { Mail } from "lucide-react";
+import { shang } from "@/data/team";
 import { contactChannels, collaborationTopics, credibilityNotes, emailChecklist } from "../data/contact";
-import { createPageMetadata, siteConfig } from "../data/site";
+import { createPageMetadata } from "../data/site";
 
 export const metadata = createPageMetadata({
   title: "Contact",
@@ -8,15 +10,6 @@ export const metadata = createPageMetadata({
     "Contact HK Audiology Group for AI-enabled hearing care, digital hearing assessment tools, iDIN, PROMs, and research collaboration.",
   path: "/contact/",
 });
-
-function ExternalIcon() {
-  return (
-    <svg aria-hidden="true" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-      <path d="M7 17 17 7" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M8 7h9v9" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
 
 export default function ContactPage() {
   return (
@@ -33,38 +26,23 @@ export default function ContactPage() {
           <p className="kicker">Best starting point</p>
           <h2 className="mt-3 text-2xl">Research enquiries</h2>
           <p className="mt-3 text-sm text-neutral-700">
-            For collaboration, tool access, or study deployment questions, email the research contact with the project context and the tool you want to use.
+            For collaborations, tool access or study enquiries, contact {shang.name} with a short description of your project.
           </p>
-          <a className="btn mt-5 w-full sm:w-auto" href={`mailto:${siteConfig.email}`}>
-            Email the group
+          <a className="btn mt-5 w-full gap-2 sm:w-auto" href={`mailto:${shang.email}`}>
+            <Mail size={17} aria-hidden /> Email {shang.name}
           </a>
         </div>
       </section>
 
       <section className="grid gap-5 lg:grid-cols-3">
-        {contactChannels.map((channel) => {
-          const isInternal = channel.href.startsWith("/");
-          const isEmail = channel.href.startsWith("mailto:");
-          const isExternal = channel.href.startsWith("http");
-
-          return (
-            <article key={channel.label} className="card">
-              <p className="kicker">{channel.label}</p>
-              <h2 className="mt-3 text-2xl">{channel.value}</h2>
-              <p className="mt-3 text-sm text-neutral-600">{channel.text}</p>
-              {isInternal ? (
-                <Link href={channel.href} className="btn-secondary mt-5">
-                  Open page
-                </Link>
-              ) : (
-                <a href={channel.href} target={isExternal ? "_blank" : undefined} rel={isExternal ? "noopener noreferrer" : undefined} className="btn-secondary mt-5">
-                  {isEmail ? "Email us" : "Open link"}
-                  {isExternal ? <ExternalIcon /> : null}
-                </a>
-              )}
-            </article>
-          );
-        })}
+        {contactChannels.map((channel) => (
+          <article key={channel.label} className="card flex flex-col items-start">
+            <p className="kicker">{channel.label}</p>
+            <h2 className="mt-3 text-2xl">{channel.value}</h2>
+            <p className="mb-5 mt-3 text-sm text-neutral-600">{channel.text}</p>
+            <Link href={channel.href} className="btn-secondary mt-auto">{channel.action}</Link>
+          </article>
+        ))}
       </section>
 
       <section className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">

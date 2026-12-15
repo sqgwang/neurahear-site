@@ -1,23 +1,26 @@
-import { siteConfig } from "./site";
+import { shang } from "@/data/team";
 
 export const contactChannels = [
   {
     label: "Research contact",
-    value: siteConfig.email,
-    href: `mailto:${siteConfig.email}`,
-    text: "For collaboration, study tools, data workflows, and research enquiries.",
+    value: shang.name,
+    href: `/teams/${shang.slug}/`,
+    text: "Research interests, academic background and contact details.",
+    action: "View profile",
   },
   {
-    label: "Institution",
-    value: siteConfig.institution,
-    href: "https://www.hku.hk/",
-    text: "Academic home for the group's hearing science and digital assessment work.",
+    label: "Research group",
+    value: "Our team",
+    href: "/teams/",
+    text: "Meet the researchers behind NeuraHear and explore their work.",
+    action: "View team",
   },
   {
     label: "Research platform",
-    value: siteConfig.shortName,
+    value: "Assessment tools",
     href: "/tools/",
     text: "Digital hearing assessment tools, PROM previews, and study workflow prototypes.",
+    action: "Browse tools",
   },
 ] as const;
 

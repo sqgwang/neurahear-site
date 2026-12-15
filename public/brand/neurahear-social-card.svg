@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img" aria-labelledby="social-title social-desc">
   <title id="social-title">NeuraHear by HK Audiology Group</title>
-  <desc id="social-desc">AI-enabled hearing care and digital assessment tools from The University of Hong Kong.</desc>
+  <desc id="social-desc">AI-enabled hearing care and digital assessment tools from HK Audiology Group.</desc>
   <defs>
     <mask id="social-mark-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="128" height="128">
       <rect width="128" height="128" fill="#ffffff" />
@@ -13,7 +13,7 @@
 
   <g transform="translate(76 76)">
     <text x="0" y="47" fill="#171717" font-family="Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="58" font-weight="720" letter-spacing="0">NeuraHear</text>
-    <text x="3" y="84" fill="#666666" font-family="Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="18" font-weight="600" letter-spacing="0">BY HK AUDIOLOGY GROUP · THE UNIVERSITY OF HONG KONG</text>
+    <text x="3" y="84" fill="#666666" font-family="Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="18" font-weight="600" letter-spacing="0">BY HK AUDIOLOGY GROUP</text>
 
     <text x="0" y="264" fill="#171717" font-family="Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="64" font-weight="720" letter-spacing="0">AI-enabled hearing care</text>
     <text x="0" y="338" fill="#171717" font-family="Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="64" font-weight="720" letter-spacing="0">and digital assessment</text>

@@ -824,13 +824,8 @@ export default function HearingHealthcareChina() {
 
           {/* Authors */}
           <div className="mt-8 md:mt-12 pt-8 md:pt-10 border-t border-blue-100/50">
-            <div className="flex flex-col items-center gap-4">
-              <div className="text-slate-700 text-base md:text-2xl max-w-6xl leading-relaxed font-medium">
-                {content.authors}
-              </div>
-              <div className="flex items-center gap-3 text-slate-600 font-bold text-lg md:text-2xl mt-4">
-                <span>The University of Hong Kong</span>
-              </div>
+            <div className="mx-auto text-slate-700 text-base md:text-2xl max-w-6xl leading-relaxed font-medium">
+              {content.authors}
             </div>
           </div>
         </div>

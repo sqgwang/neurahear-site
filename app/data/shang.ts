@@ -8,8 +8,6 @@ export const profile = {
   orcid: "https://orcid.org/0009-0008-6356-9604",
   faculty: "Faculty of Education",
   facultyUrl: "https://web.edu.hku.hk/",
-  unit: "Academic Unit of Human Communication, Learning, and Development",
-  unitUrl: "https://web.edu.hku.hk/unit/human-communication-learning-and-development",
   labUrl: "https://virtualhearinglab.org/people/",
   photo: `/images/teams/${shang.photo}`,
   path: `/teams/${shang.slug}/`,
@@ -30,24 +28,23 @@ export const featuredDois = [
 ];
 
 export const education = [
-  ["PhD in Hearing Science", "The University of Hong Kong"],
-  ["MSc in Clinical Audiology", "University of Southampton"],
-  ["BSc in Audiology", "Zhejiang Chinese Medical University"],
+  { degree: "PhD in Hearing Science", location: "Hong Kong" },
+  { degree: "MSc in Clinical Audiology", school: "University of Southampton" },
+  { degree: "BSc in Audiology", school: "Zhejiang Chinese Medical University" },
 ];
 
-// Roles and awards were checked against the HKU faculty profile in December 2026.
-export type ProfileEntry = { date: string; title: string; detail: string; url?: string };
+export type ProfileEntry = { date: string; title: string; detail?: string; url?: string };
 
 export const service: ProfileEntry[] = [
   { date: "2028", title: "Virtual Conference on Computational Audiology", detail: "Chair, forthcoming conference" },
   { date: "2025–present", title: "Computational Audiology Network", detail: "Executive Board Member", url: "https://computationalaudiology.com/about/#ExecutiveBoard" },
-  { date: "2025", title: "Hong Kong Auditory Science Meeting", detail: "Chair, The University of Hong Kong", url: "https://sites.google.com/view/hkasm2025/home" },
+  { date: "2025", title: "Hong Kong Auditory Science Meeting", detail: "Chair", url: "https://sites.google.com/view/hkasm2025/home" },
   { date: "2024–present", title: "Beijing Society of Audiology", detail: "Core Member, Digital Hearing Healthcare Technology Professional Committee" },
   { date: "2022–present", title: "Online Mandarin Hearing Science Seminar", detail: "Founder and host", url: "/seminars/" },
 ];
 
 export const awards: ProfileEntry[] = [
-  { date: "2026", title: "Sino-British Fellowship Trust Visitorship", detail: "The University of Hong Kong" },
+  { date: "2026", title: "Sino-British Fellowship Trust Visitorship" },
   { date: "2024 & 2026", title: "Sig Soli Scholarship Award", detail: "International Hearing-Aid Research Conference" },
   { date: "2024", title: "Healthy Longevity Catalyst Award (Hong Kong)", detail: "Co-investigator with Prof. Lena L. N. Wong, principal investigator. Research Grants Council and US National Academy of Medicine." },
   { date: "2024", title: "Scholarship Award", detail: "International Society of Audiology" },

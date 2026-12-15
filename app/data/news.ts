@@ -18,7 +18,7 @@ export const newsItems: NewsItem[] = [
     date: "2026-12-15",
     type: "Group update",
     title: "Shangqiguo Wang’s academic profile is now on NeuraHear",
-    summary: "Explore Shang’s work on AI in hearing care, hearing and cognition, and digital assessment at The University of Hong Kong.",
+    summary: "Explore Shang’s work on AI in hearing care, hearing and cognition, and digital assessment.",
     href: "/teams/shang-wang/",
   },
   {

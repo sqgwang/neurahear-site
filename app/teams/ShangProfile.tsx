@@ -11,7 +11,7 @@ import styles from "./profile.module.css";
 
 const canonical = absoluteUrl(profile.path);
 const title = `${profile.name}, PhD | ${profile.title} at HKU`;
-const description = `${profile.name} (${profile.chineseName}), researcher and clinical audiologist at ${profile.affiliation}. Cognitive audiology, hearing assessment and AI in hearing care.`;
+const description = `${profile.name} (${profile.chineseName}), ${profile.title} at ${profile.affiliation}. Cognitive audiology, hearing assessment and AI in hearing care.`;
 const shareImage = absoluteUrl("/images/teams/shangqiguo-wang-profile.png");
 
 export const profileMetadata: Metadata = {
@@ -20,7 +20,7 @@ export const profileMetadata: Metadata = {
   authors: [{ name: profile.name, url: canonical }],
   creator: profile.name,
   publisher: "NeuraHear",
-  keywords: [profile.name, "Shang Wang", profile.chineseName, "HKU", "audiology", "AI in hearing care", "iDIN", "digital hearing assessment"],
+  keywords: [profile.name, "Shang Wang", profile.chineseName, "audiology", "AI in hearing care", "iDIN", "digital hearing assessment"],
   alternates: { canonical },
   openGraph: {
     type: "profile", firstName: "Shangqiguo", lastName: "Wang", url: canonical,
@@ -41,7 +41,7 @@ const schema = {
     jobTitle: profile.title, email: profile.email, image: absoluteUrl(profile.photo),
     description: profile.bio, worksFor: { "@type": "CollegeOrUniversity", name: profile.affiliation, url: "https://www.hku.hk/" },
     affiliation: { "@type": "ResearchOrganization", name: "Virtual Hearing Lab", url: "https://virtualhearinglab.org/" },
-    alumniOf: education.map(([, name]) => ({ "@type": "CollegeOrUniversity", name })),
+    alumniOf: education.flatMap(({ school }) => school ? [{ "@type": "CollegeOrUniversity", name: school }] : []),
     sameAs: [profile.orcid, profile.googleScholar, profile.linkedin],
     knowsAbout: ["AI in hearing care", "Speech perception in noise", "Cognitive hearing science", "Digital hearing assessment"],
   },
@@ -57,7 +57,7 @@ function RecordList({ entries }: { entries: ProfileEntry[] }) {
         <span>{entry.date}</span>
         <div>
           {entry.url ? <a href={entry.url}>{entry.title}<ArrowUpRight aria-hidden size={16} /></a> : <strong>{entry.title}</strong>}
-          <p>{entry.detail}</p>
+          {entry.detail && <p>{entry.detail}</p>}
         </div>
       </li>
     ))}
@@ -141,10 +141,10 @@ export function ShangProfile() {
         </div>
         <div className={styles.prose}>
           <p>{profile.bio}</p>
-          <p>Before his PhD, Wang worked as a clinical audiologist in Singapore and Beijing. During his doctoral studies, he spent six months at the <a href="https://www.deephearinglab.com/">Deep Hearing Lab</a> in the University of Cambridge’s MRC Cognition and Brain Sciences Unit. He later conducted postdoctoral research in HKU’s <a href={profile.unitUrl}>{profile.unit}</a>.</p>
+          <p>Before his PhD, Wang worked as a clinical audiologist in Singapore and Beijing. During his doctoral studies, he spent six months at the <a href="https://www.deephearinglab.com/">Deep Hearing Lab</a> in the University of Cambridge’s MRC Cognition and Brain Sciences Unit. He later conducted postdoctoral research in Hong Kong.</p>
           <p>Wang is an affiliate researcher with the <a href={profile.labUrl}>Virtual Hearing Lab</a>, a collaboration between the University of Colorado and the University of Pretoria. In 2025, he took part in the Johns Hopkins Cochlear Center Fellows Program in Aging, Hearing, and Public Health in Shanghai.</p>
           <dl className={styles.education}>
-            {education.map(([degree, school]) => <div key={degree}><dt>{degree}</dt><dd>{school}</dd></div>)}
+            {education.map(({ degree, school, location }) => <div key={degree}><dt>{degree}</dt><dd>{school ?? location}</dd></div>)}
           </dl>
         </div>
       </section>

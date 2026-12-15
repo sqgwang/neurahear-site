@@ -7,12 +7,10 @@ export const siteConfig = {
   organizationName: "HK Audiology Group",
   shortName: "NeuraHear",
   url: siteUrl,
-  email: "sqgw@connect.hku.hk",
-  institution: "The University of Hong Kong",
   title: "NeuraHear | AI-Enabled Hearing Care",
   description:
-    "AI-enabled hearing-care research and digital hearing assessment tools from HK Audiology Group at The University of Hong Kong.",
-  image: "/brand/neurahear-social-card.svg",
+    "NeuraHear brings together AI-enabled hearing care research and digital hearing assessment tools from HK Audiology Group.",
+  image: "/brand/neurahear-social-card.svg?v=2",
   keywords: [
     "AI-enabled hearing care",
     "digital hearing assessment",
@@ -21,7 +19,6 @@ export const siteConfig = {
     "digit-in-noise test",
     "iDIN",
     "hearing science",
-    "The University of Hong Kong",
   ],
 };
 
