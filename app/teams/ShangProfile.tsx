@@ -4,9 +4,7 @@ import Link from "next/link";
 import { ArrowRight, ArrowUp, ArrowUpRight, AudioLines, BrainCircuit, Mail, MessagesSquare } from "lucide-react";
 import { absoluteUrl } from "../data/site";
 import { awards, education, featuredDois, personalPublications, profile, service, type ProfileEntry } from "../data/shang";
-import { newsItems, sortNews } from "../data/news";
 import { CopyAction, ProfileNav, PublicationsList } from "./ProfileControls";
-import "@fontsource-variable/newsreader";
 import styles from "./profile.module.css";
 
 const canonical = absoluteUrl(profile.path);
@@ -46,9 +44,6 @@ const schema = {
     knowsAbout: ["AI in hearing care", "Speech perception in noise", "Cognitive hearing science", "Digital hearing assessment"],
   },
 };
-
-const updates = sortNews(newsItems).filter(item => item.type === "Publication" &&
-  personalPublications.some(paper => paper.url === item.href)).slice(0, 4);
 
 function RecordList({ entries }: { entries: ProfileEntry[] }) {
   return <ul className={styles.records}>
@@ -110,28 +105,17 @@ export function ShangProfile() {
             <MessagesSquare size={30} strokeWidth={1.7} aria-hidden />
             <h3>Everyday communication</h3>
             <p>Hearing difficulties can change who joins a conversation and who sits it out. I work on patient-reported measures of communication, participation and support in daily life.</p>
-            <Link href="/tools/hfeq-mandarin/">Preview HFEQ-Mandarin <ArrowRight size={16} aria-hidden /></Link>
+            <a href="/tools/hfeq-mandarin/">Preview HFEQ-Mandarin <ArrowRight size={16} aria-hidden /></a>
           </div>
         </div>
       </section>
 
       <section id="publications" className={styles.block}>
         <PublicationsList papers={personalPublications} featured={featuredDois} />
-        <div className={styles.paperLinks}>
+        <div id="news" className={styles.paperLinks}>
+          <Link href="/news/">Group news <ArrowRight size={16} aria-hidden /></Link>
           <a href={profile.googleScholar}>Google Scholar <ArrowUpRight size={16} aria-hidden /></a>
         </div>
-      </section>
-
-      <section id="news" className={`${styles.block} ${styles.split}`}>
-        <div><h2>Recent work</h2><Link className={styles.textLink} href="/news/">Group news <ArrowRight size={16} aria-hidden /></Link></div>
-        <ul className={styles.records}>
-          {updates.map(item => (
-            <li key={item.id}>
-              <time dateTime={item.date}>{new Intl.DateTimeFormat("en-GB", { month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(item.date))}</time>
-              <a href={item.href}>{item.title} <ArrowUpRight size={16} aria-hidden /></a>
-            </li>
-          ))}
-        </ul>
       </section>
 
       <section id="background" className={`${styles.block} ${styles.split}`}>
@@ -158,7 +142,7 @@ export function ShangProfile() {
         <RecordList entries={service} />
       </section>
       <footer className={styles.end}>
-        <p>Personal academic profile maintained by {profile.name}.</p>
+        <Link href="/teams/">Our team <ArrowRight size={16} aria-hidden /></Link>
         <a href="#about">Back to top <ArrowUp size={16} aria-hidden /></a>
       </footer>
     </article>

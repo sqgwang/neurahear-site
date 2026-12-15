@@ -1,3 +1,6 @@
+import { ArrowLeft } from "lucide-react";
+import Link from "next/link";
+import Recordings from "./Recordings";
 import { createPageMetadata } from "../data/site";
 
 export const metadata = createPageMetadata({
@@ -147,80 +150,15 @@ export default function Seminars() {
   ];
 
   return (
-    <div className="space-y-10">
-      <section className="max-w-3xl">
-        <div className="eyebrow">Seminar archive</div>
-        <h1>Seminars</h1>
-        <p className="mt-5 text-lg text-neutral-700">线上听力学研讨会 / Online Audiology Seminar Series</p>
-      </section>
-      
-      {/* Quick Navigation */}
-      <nav className="surface p-5 md:p-6">
-        <h3 className="mb-4 flex items-center gap-2 text-lg font-semibold text-neutral-900">
-          <svg className="h-5 w-5 text-brand-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 10h16M4 14h16M4 18h16" />
-          </svg>
-          快速跳转 Quick Navigation
-        </h3>
-        <div className="space-y-2 max-h-96 overflow-y-auto pr-2 custom-scrollbar">
-          {seminars.map((seminar, index) => (
-            <a
-              key={index}
-              href={`#seminar-${index}`}
-              className="group block rounded-md border border-stone-200 bg-white px-4 py-3 transition-all duration-300 hover:border-stone-300 hover:bg-stone-50"
-            >
-              <div className="flex items-start gap-3">
-                <span className="min-w-[70px] text-sm font-bold text-brand-primary">{seminar.episode}</span>
-                <div className="flex-1">
-                  {seminar.speakers.map((speaker, idx) => {
-                    const speakerName = speaker.split('：')[0];
-                    const topic = speaker.split('：')[1] || speaker;
-                    return (
-                      <div key={idx} className="text-sm leading-relaxed">
-                        <span className="font-semibold text-neutral-900">{speakerName}</span>
-                        {speaker.includes('：') && (
-                          <span className="text-neutral-600 group-hover:text-neutral-800">：{topic.length > 60 ? topic.substring(0, 60) + '...' : topic}</span>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            </a>
-          ))}
+    <>
+      <Link href="/news/" className="nh-back"><ArrowLeft aria-hidden size={16} />News</Link>
+      <header className="nh-heading">
+        <div>
+          <h1>Seminars</h1>
+          <p lang="zh">线上听力学研讨会</p>
         </div>
-      </nav>
-      
-      {seminars.map((seminar, index) => (
-        <div key={index} id={`seminar-${index}`} className="surface scroll-mt-28 p-5 transition-all duration-300 hover:border-stone-300 md:p-6">
-          <h2 className="mb-3 text-2xl font-semibold text-neutral-950">{seminar.title}</h2>
-          {seminar.speakers.map((speaker, idx) => (
-            <p key={idx} className="mb-2 text-lg text-neutral-700">{speaker}</p>
-          ))}
-          
-          {/* Bilibili 视频嵌入 */}
-          <div className="relative mt-4 w-full overflow-hidden rounded-lg border border-stone-200 shadow-sm" style={{ paddingBottom: '56.25%' }}>
-            <iframe
-              src={`https://player.bilibili.com/player.html?bvid=${seminar.bvid}&page=1&high_quality=1&danmaku=0&autoplay=0`}
-              className="absolute top-0 left-0 w-full h-full"
-              scrolling="no"
-              frameBorder="0"
-              allowFullScreen
-              allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-            />
-          </div>
-          
-          <a 
-            href={seminar.url}
-            target="_blank" 
-            rel="noopener noreferrer"
-            className="mt-4 inline-flex items-center gap-2 font-medium text-brand-primary underline-offset-4 transition-colors hover:text-neutral-950 hover:underline"
-          >
-            <span>在Bilibili上观看</span>
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
-          </a>
-        </div>
-      ))}
-    </div>
+      </header>
+      <Recordings seminars={seminars} />
+    </>
   );
 }

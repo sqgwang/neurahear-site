@@ -93,34 +93,34 @@ export const newsItems: NewsItem[] = [
     date: "2026-05-24",
     dateLabel: "May 24-27, 2026",
     type: "Conference",
-    title: "HK Audiology Group will attend WCA 2026 Seoul",
+    title: "World Congress of Audiology 2026 in Seoul",
     summary:
-      "We will join the 37th World Congress of Audiology in Seoul, Korea, a global meeting focused on the future of audiology.",
+      "HK Audiology Group announced plans to join the 37th World Congress of Audiology in Seoul, South Korea.",
     href: "https://www.wca2026seoul.com/",
   },
   {
     id: "hfeq-mandarin-preview",
     date: "2026-05-06",
     type: "Tool",
-    title: "HFEQ-Mandarin research preview added to the assessment platform",
+    title: "HFEQ-Mandarin research preview",
     summary:
-      "A browser-based research-preview workflow now supports HFEQ-Mandarin item entry, raw domain profiling, and JSON/CSV export.",
+      "The Mandarin questionnaire covers communication and participation in daily life. Researchers can export responses and domain scores.",
     href: "/tools/hfeq-mandarin/",
   },
   {
     id: "platform-reframe",
     date: "2026-05-06",
     type: "Group update",
-    title: "Research group theme updated: AI-enabled hearing care and digital assessment",
+    title: "AI in hearing care and digital assessment",
     summary:
-      "The website now presents iDIN, PROMs, and future tools as part of a broader AI-enabled hearing-care assessment platform.",
-    href: "/tools/",
+      "The group’s research now brings together AI in hearing care, speech-in-noise tests and patient-reported measures.",
+    href: "/projects/",
   },
   {
     id: "language-audio-expansion",
     date: "2026-05-05",
     type: "Tool",
-    title: "New DIN language audio tracks and digit optimization workflows added",
+    title: "Taiwanese and American English recordings for digit testing",
     summary:
       "Taiwanese and American English audio tracks were added, with American English correction levels prepared for sequence synthesis.",
     href: "/tools/digit-in-noise-test/",
@@ -132,7 +132,7 @@ export const newsItems: NewsItem[] = [
     title: "Democratizing Audiology Education: How Generative Artificial Intelligence Can Bridge the Global Resource Gap",
     summary:
       "A Hearing Journal article by Changgeng Mo and Shangqiguo Wang on how generative AI may broaden access to audiology education.",
-    href: "/publications/",
+    href: "https://doi.org/10.1097/01.HJ.0001193528.25979.17",
   },
   {
     id: "ai-audiologists-china",
@@ -142,7 +142,7 @@ export const newsItems: NewsItem[] = [
     title: "Perspectives of audiologists in China on artificial intelligence in clinical practice and professional identity",
     summary:
       "A qualitative study on how audiologists in China view AI in clinical practice, professional identity, and future hearing-care work.",
-    href: "/publications/",
+    href: "https://doi.org/10.1186/s12909-026-09223-6",
   },
   {
     id: "second-language-exposure-idin",
@@ -152,7 +152,7 @@ export const newsItems: NewsItem[] = [
     title: "Effects of second language exposure on the integrated digits-in-noise test in Cantonese non-native speakers",
     summary:
       "An International Journal of Audiology article examining second-language exposure effects on iDIN performance.",
-    href: "/publications/",
+    href: "https://doi.org/10.1080/14992027.2026.2650507",
   },
   {
     id: "chatbot-timeliness-prompt",
@@ -162,7 +162,7 @@ export const newsItems: NewsItem[] = [
     title: "Evaluation of AI chatbots in hearing health: model timeliness and prompt design matter",
     summary:
       "A publication highlighting practical considerations for using AI chatbots in hearing-health information and support.",
-    href: "/publications/",
+    href: "https://doi.org/10.1080/14992027.2025.2606193",
   },
   {
     id: "reference-aware-sfm-layers",
@@ -172,7 +172,7 @@ export const newsItems: NewsItem[] = [
     title: "Reference-aware SFM layers for intrusive intelligibility prediction",
     summary:
       "An ICASSP 2026 contribution on speech foundation model layers for intelligibility prediction.",
-    href: "/publications/",
+    href: "https://doi.org/10.1109/icassp55912.2026.11465091",
   },
   {
     id: "multiple-speech-enhancers",
@@ -182,7 +182,7 @@ export const newsItems: NewsItem[] = [
     title: "Leveraging multiple speech enhancers for non-intrusive intelligibility prediction for hearing-impaired listeners",
     summary:
       "An ICASSP 2026 contribution on non-intrusive intelligibility prediction using multiple speech enhancers.",
-    href: "/publications/",
+    href: "https://doi.org/10.1109/icassp55912.2026.11462274",
   },
   {
     id: "monitor-hearing-era",
@@ -192,7 +192,7 @@ export const newsItems: NewsItem[] = [
     title: "Now Is the Era When Everyone Can Easily Measure and Monitor Hearing",
     summary:
       "A Hearing Journal article framing accessible hearing measurement and monitoring as a practical opportunity for hearing care.",
-    href: "/publications/",
+    href: "https://doi.org/10.1097/01.HJ.0001180728.99038.a7",
   },
 ];
 
@@ -204,22 +204,6 @@ export function getRecentNews(referenceDate = new Date(), months = RECENT_NEWS_M
   const cutoff = new Date(referenceDate);
   cutoff.setMonth(cutoff.getMonth() - months);
   return sortNews().filter((item) => new Date(`${item.date}T00:00:00`) >= cutoff);
-}
-
-export function getNewsTypeCounts(items: NewsItem[] = newsItems) {
-  return sortNews(items).reduce(
-    (counts, item) => {
-      counts[item.type] += 1;
-      return counts;
-    },
-    {
-      Publication: 0,
-      Tool: 0,
-      Conference: 0,
-      Seminar: 0,
-      "Group update": 0,
-    } satisfies Record<NewsType, number>,
-  );
 }
 
 export function groupNewsByYear(items: NewsItem[] = newsItems) {

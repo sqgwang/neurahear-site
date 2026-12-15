@@ -1,0 +1,27 @@
+.area { border-top: 1px solid var(--line); padding-block: 34px; display: grid; grid-template-columns: 38% minmax(0,1fr); gap: 6%; }
+.area:first-of-type { border-color: #95afab; }
+.area > div:first-child { display: flex; align-items: start; gap: 20px; }
+.area h2 { font-size: 32px; margin-top: 3px; line-height: 1.17; }
+.area > div > svg { flex-shrink: 0; margin-top: 3px; color: var(--teal); }
+.area:nth-of-type(even) > div > svg { color: var(--rust); }
+.area p { font-size: 18px; color: #374f50; }
+.links { display: flex; gap: 0 30px; flex-wrap: wrap; margin: 14px 0 -9px; }
+.links a + a { font-weight: 500; }
+.citation { display: block; color: var(--teal); font-weight: 550; margin-top: 18px; line-height: 1.5; }
+.citation:hover { text-decoration: underline; text-underline-offset: 4px; }
+.citation span { display: block; font-size: 15px; font-weight: 400; color: var(--muted); margin-top: 4px; font-style: italic; }
+.citation svg { display: inline; vertical-align: text-top; }
+@media (max-width: 950px) {
+  .area { grid-template-columns: 34% minmax(0,1fr); gap: 4%; }
+  .area h2 { font-size: 28px; }
+  .area > div:first-child { display: block; }
+  .area > div:first-child svg { margin-bottom: 12px; }
+}
+@media (max-width: 720px) {
+  .area { display: block; padding-block: 24px; }
+  .area > div:first-child { display: flex; gap: 12px; }
+  .area h2 { font-size: 26px; margin-bottom: 12px; }
+  .area > div > svg { width: 24px; height: 24px; }
+  .area p { font-size: 16px; }
+  .links { margin-top: 6px; gap: 0 22px; }
+}

@@ -1,0 +1,39 @@
+.people { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 44px; padding-top: 34px; border-top: 1px solid #95afab; }
+.people a { display: grid; grid-template-columns: 44% minmax(0,1fr); gap: 6%; align-items: center; }
+.people img, .initials, .contact img {
+  width: 100%; height: auto; aspect-ratio: 9/10; border-radius: 4px;
+  object-fit: cover; object-position: 50% 30%;
+}
+.initials { display: grid; place-items: center; background: #e6f3f0; font: 500 44px var(--serif); }
+.people h2 { font-size: 32px; }
+.people a:hover h2, .contact a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.people .role { font-weight: 550; margin-top: 12px; color: var(--ink); }
+.people span { margin-top: 18px; }
+.contact { display: grid; grid-template-columns: 240px 1fr; gap: 6%; align-items: center; border-top: 1px solid #95afab; padding-top: 38px; }
+.contact h2 { font-size: 34px; }
+.contact p { max-width: 48ch; margin-block: 12px 24px; font-size: 18px; }
+.contact a { display: inline-flex; }
+.contact a + a { margin-left: 30px; }
+@media (max-width: 1150px) {
+  .people { gap: 28px; }
+  .people a { display: block; }
+  .people img, .initials { max-width: 340px; margin-bottom: 24px; }
+  .people span { margin-top: 6px; }
+}
+@media (max-width: 790px) {
+  .people, .contact { padding-top: 24px; }
+  .people h2, .contact h2 { font-size: 28px; }
+  .contact { grid-template-columns: 32% 1fr; }
+  .contact p { font-size: 16px; margin-block: 10px 14px; }
+  .contact a { display: flex; }
+  .contact a + a { margin: 10px 0 0; }
+}
+@media (max-width: 640px) {
+  .people, .contact { grid-template-columns: 1fr; gap: 24px; }
+  .people a { display: grid; grid-template-columns: 32% minmax(0,1fr); gap: 5%; align-items: start; }
+  .people .role, .people span { margin-top: 7px; }
+  .people p { font-size: 15px; line-height: 1.45; }
+  .people li + li { padding-top: 24px; border-top: 1px solid var(--line); }
+  .contact img { max-width: 156px; }
+  .contact a:first-of-type { padding-inline: 15px; }
+}

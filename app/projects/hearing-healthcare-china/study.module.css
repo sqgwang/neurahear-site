@@ -1,0 +1,35 @@
+.study { max-width: 1024px; margin-inline: auto; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 36px; }
+.authors { margin-block: 14px 28px; font-size: 16px; }
+.study:lang(zh) h1 { font-size: 40px; line-height: 1.35; }
+.summary, .demographics { display: grid; gap: 22px; grid-template-columns: repeat(4,minmax(0,1fr)); }
+.summary { padding-block: 27px; margin-top: 36px; border-block: 1px solid var(--line); }
+.summary dt, .summary small { color: var(--muted); font: 400 15px/1.5 system-ui,sans-serif; }
+.summary dd { font: 500 28px/1.25 var(--serif); margin-top: 6px; }
+.summary small { display: block; }
+.demographics { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 30px; }
+.demographics > div:last-child { grid-column: 1/-1; }
+.demographics h3 { font-size: 17px; margin: 6px 0; }
+.demographics dl > div { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+.demographics dd { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.study section { margin-top: 46px; }
+.study section > details > summary { font-size: 20px; padding-block: 22px; gap: 18px; }
+.number { min-width: 25px; color: var(--teal); font: 500 23px/1 var(--serif); }
+.theme { padding-inline: 43px; }
+.counts { font-size: 14px; color: var(--teal); margin-block: 6px 12px; }
+.theme table { width: 100%; text-align: left; }
+.theme th, .theme td { padding: 9px 12px; border-bottom: 1px solid var(--line); font-size: 15px; }
+.theme tbody th { font-weight: 400; }
+.theme th:not(:first-child), .theme td { text-align: right; }
+.theme thead th { background: #f1f6f5; font-size: 14px; }
+@media (max-width: 820px) {
+  .summary { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .demographics { grid-template-columns: 1fr; gap: 16px; }
+  .theme { padding-inline: 0; }
+  .study section > details > summary { font-size: 17px; gap: 9px; }
+  .theme th, .theme td { padding-inline: 5px; }
+  .theme th:last-child { width: 5.8rem; }
+  .study:lang(zh) h1 { font-size: 30px; }
+  .summary dd { font-size: 23px; }
+  .top { margin-bottom: 24px; }
+}

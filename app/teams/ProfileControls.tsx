@@ -6,7 +6,7 @@ import type { Publication } from "../data/publications";
 import styles from "./profile.module.css";
 
 const sections = [
-  ["research", "Research"], ["publications", "Publications"], ["news", "Recent work"],
+  ["research", "Research"], ["publications", "Publications"],
   ["background", "Biography"], ["awards", "Awards"], ["service", "Service"],
 ];
 
@@ -117,7 +117,7 @@ export function PublicationsList({ papers, featured }: { papers: Publication[]; 
         {visible.map(paper => <li key={paper.url}>
           <span>{paper.year}</span>
           <div>
-            {paper.kind === "preprint" && <p className={styles.preprint}>Preprint · Not peer reviewed</p>}
+            {paper.kind === "preprint" && <p className={styles.preprint}>Preprint</p>}
             <h3><a href={paper.url} target="_blank" rel="noopener noreferrer">{paper.title}<ArrowUpRight size={19} aria-hidden /></a></h3>
             <p className={styles.authors}>{paper.authors.split(/(\bS(?:QG)? Wang\b|\bW Shangqiguo\b)/g).map((author, index) =>
               author === "S Wang" || author === "SQG Wang" || author === "W Shangqiguo" ?

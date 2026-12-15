@@ -1,75 +1,69 @@
 import Link from "next/link";
-import { getRecentNews, RECENT_NEWS_MONTHS } from "../data/news";
-import { NewsLink, NewsMeta } from "./NewsUi";
+import { ArrowRight, ChevronDown } from "lucide-react";
+import { getRecentNews, type NewsItem } from "../data/news";
+import { publications } from "../data/publications";
+import { researchAreas } from "../data/research";
+import { NewsDate, NewsLink } from "./NewsUi";
+import styles from "../home.module.css";
+
+function RecentPapers({ items }: { items: NewsItem[] }) {
+  return <ol className={styles.list}>
+    {items.map(item => {
+      const paper = publications.find(p => p.url === item.href || p.preprintUrl === item.href);
+      const journal = paper?.venue.split(/(?: \d+\b|, version|:)/)[0];
+      return <li key={item.id}>
+        <div className={styles.meta}>
+          {journal && <span>{paper?.kind === "preprint" ? "Preprint · " : ""}{journal}</span>}
+          <NewsDate item={item} />
+        </div>
+        <h3><NewsLink item={paper ? { ...item, href: paper.url } : item}>{paper?.title ?? item.title}</NewsLink></h3>
+      </li>;
+    })}
+  </ol>;
+}
 
 export default function LatestNews() {
-  const recentNews = getRecentNews();
-  const recentPublications = recentNews.filter((item) => item.type === "Publication");
-  const groupUpdates = recentNews.filter((item) => item.type !== "Publication").slice(0, 5);
-
+  const news = getRecentNews();
+  const papers = news.filter(item => item.type === "Publication");
+  const updates = news.filter(item => item.type !== "Publication").slice(0, 4);
   return (
-    <section className="space-y-5" aria-labelledby="latest-news-heading">
-      <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-        <div>
-          <p className="kicker">Latest news</p>
-          <h2 id="latest-news-heading" className="mt-3 text-3xl md:text-4xl">
-            Recent activity from the platform.
-          </h2>
-          <p className="mt-3 max-w-2xl text-sm text-neutral-600">
-            Home keeps the most recent {RECENT_NEWS_MONTHS}-month window compact. The full archive is kept on the News page.
-          </p>
+    <div className={`nh-wrap ${styles.digest}`}>
+      <section aria-labelledby="papers-heading">
+        <div className="nh-section-head">
+          <h2 id="papers-heading">Recent publications</h2>
+          <Link className="nh-link" href="/publications/" aria-label="View all publications">View all <ArrowRight size={17} aria-hidden /></Link>
         </div>
-        <Link href="/news/" className="btn-secondary">
-          News archive
-        </Link>
-      </div>
-
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
-        <section className="surface overflow-hidden">
-          <div className="border-b border-stone-200 px-4 py-3 md:px-5">
-            <h3 className="text-base font-semibold text-neutral-950">Recent publications</h3>
+        <RecentPapers items={papers.slice(0, 3)} />
+        {papers.length > 3 && <details className={`nh-disclosure ${styles.more}`}>
+          <summary>More recent papers ({papers.length - 3}) <ChevronDown aria-hidden size={18} /></summary>
+          <RecentPapers items={papers.slice(3)} />
+        </details>}
+        {!papers.length && <Link className="nh-link" href="/publications/">Publication archive <ArrowRight size={17} aria-hidden /></Link>}
+      </section>
+      <div className={styles.side}>
+        <section aria-labelledby="areas-heading">
+          <div className="nh-section-head"><h2 id="areas-heading">Research areas</h2></div>
+          {researchAreas.map(({ id, title, icon: Icon, href }) =>
+            <a className={styles.area} key={title} href={href.startsWith("/tools/") ? "/projects/#" + id : href}>
+              <Icon size={23} strokeWidth={1.65} aria-hidden />
+              {title}
+              <ArrowRight size={18} aria-hidden />
+            </a>
+          )}
+        </section>
+        <section aria-labelledby="news-heading">
+          <div className="nh-section-head">
+            <h2 id="news-heading">News</h2>
+            <Link className="nh-link" href="/news/" aria-label="View all news">View all <ArrowRight size={17} aria-hidden /></Link>
           </div>
-          <ol className="divide-y divide-stone-200">
-            {recentPublications.map((item) => (
-              <li key={item.id} className="px-4 py-3 md:px-5">
-                <article className="grid gap-2 md:grid-cols-[minmax(0,1fr)_auto] md:items-start">
-                  <div className="min-w-0">
-                    <NewsMeta item={item} compact />
-                    <h4 className="mt-2 text-sm font-semibold leading-snug text-neutral-950">{item.title}</h4>
-                    <p className="mt-1 text-xs leading-relaxed text-neutral-600">{item.summary}</p>
-                  </div>
-                  {item.href ? (
-                    <NewsLink href={item.href} className="text-xs font-semibold text-brand-primary hover:text-neutral-950">
-                      Open
-                    </NewsLink>
-                  ) : null}
-                </article>
-              </li>
-            ))}
+          <ol className={styles.list}>
+            {updates.map(item => <li key={item.id}>
+              <div className={styles.meta}><NewsDate item={item} /></div>
+              <h3><NewsLink item={item}>{item.title}</NewsLink></h3>
+            </li>)}
           </ol>
         </section>
-
-        <aside className="surface overflow-hidden">
-          <div className="border-b border-stone-200 px-4 py-3">
-            <h3 className="text-base font-semibold text-neutral-950">Group updates</h3>
-          </div>
-          <ol className="divide-y divide-stone-200">
-            {groupUpdates.map((item) => (
-              <li key={item.id} className="px-4 py-3">
-                <article>
-                  <NewsMeta item={item} compact />
-                  <h4 className="mt-2 text-sm font-semibold leading-snug text-neutral-950">{item.title}</h4>
-                  {item.href ? (
-                    <NewsLink href={item.href} className="mt-2 inline-flex text-xs font-semibold text-brand-primary hover:text-neutral-950">
-                      Open
-                    </NewsLink>
-                  ) : null}
-                </article>
-              </li>
-            ))}
-          </ol>
-        </aside>
       </div>
-    </section>
+    </div>
   );
 }

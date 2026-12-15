@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowUpRight, RotateCcw, Search } from "lucide-react";
+import { ArrowUpRight, ChevronDown, RotateCcw, Search } from "lucide-react";
 import type { ProfileKey, Publication } from "../data/publications";
 import styles from "./publications.module.css";
 
@@ -27,6 +27,7 @@ export function PublicationArchive({ papers, authors }: Props) {
   const [author, setAuthor] = useState("");
   const [year, setYear] = useState("");
   const [kind, setKind] = useState("");
+  const [expanded, setExpanded] = useState(false);
   const years = Array.from(new Set(papers.map(paper => paper.year))).sort((a, b) => b - a);
   const terms = query.trim().toLowerCase().split(/\s+/);
   const matches = papers.filter(paper => {
@@ -38,12 +39,16 @@ export function PublicationArchive({ papers, authors }: Props) {
     return terms.every(term => content.includes(term));
   });
 
+  const filtering = Boolean(query.trim() || author || year || kind);
+  const limit = 8;
+  const compact = !filtering && !expanded && papers.length > limit;
+
   return (
     <section aria-label="Publication archive" className={styles.archive}>
       <div className={styles.filters}>
         <label className={styles.search}>
           <Search aria-hidden size={18} />
-          <input type="search" aria-label="Search publications" placeholder="Title, author, journal or DOI" value={query} onChange={event => setQuery(event.target.value)} />
+          <input type="search" aria-label="Search publications" placeholder="Search publications" value={query} onChange={event => setQuery(event.target.value)} />
         </label>
         <select aria-label="Author" value={author} onChange={event => setAuthor(event.target.value)}>
           <option value="">All authors</option>
@@ -59,34 +64,34 @@ export function PublicationArchive({ papers, authors }: Props) {
         </select>
       </div>
       <div className={styles.results}>
-        <span role="status">{matches.length} of {papers.length} results</span>
-        {(query || author || kind || year) && <button type="button" onClick={() => {
+        <span role="status">{compact ? `Latest ${limit} of ${papers.length}` : filtering ? `${matches.length} of ${papers.length} results` : `${papers.length} publications`}</span>
+        {filtering && <button type="button" onClick={() => {
           setQuery(""); setAuthor(""); setYear(""); setKind("");
         }}><RotateCcw aria-hidden size={15} />Clear filters</button>}
       </div>
       {!matches.length && <p className={styles.empty}>No matching publications.</p>}
-      {years.map(value => {
-        const group = matches.filter(paper => paper.year === value);
-        if (!group.length) return null;
-        return <section key={value} className={styles.year}>
-          <h2>{value} <span>{group.length} {group.length === 1 ? "entry" : "entries"}</span></h2>
-          <ol>
-            {group.map(paper => <li key={paper.url}>
-              <article>
-                <div className={styles.record}>
-                  <span className={paper.kind === "preprint" ? styles.preprint : undefined}>
-                    {kinds[paper.kind ?? "article"]}{paper.kind === "preprint" && " · Not peer reviewed"}
-                  </span>
-                  <span>{paper.citations === null ? "Citations unavailable" : paper.citations + (paper.citations === 1 ? " citation" : " citations")}</span>
-                </div>
-                <h3><a href={paper.url} target="_blank" rel="noopener noreferrer">{paper.title}<ArrowUpRight aria-hidden size={19} /></a></h3>
-                <p><AuthorText authors={paper.authors} /></p>
-                <p className={styles.venue}>{paper.venue}</p>
-              </article>
-            </li>)}
-          </ol>
-        </section>;
-      })}
+      <ol id="publication-results" className={styles.papers}>
+        {matches.map((paper, index) => <li key={paper.url} hidden={compact && index >= limit}>
+          <article>
+            <div className={styles.record}>
+              <span>{paper.year}</span>
+              <span className={paper.kind === "preprint" ? styles.preprint : undefined}>
+                {kinds[paper.kind ?? "article"]}
+              </span>
+              {paper.citations !== null && paper.citations > 0 &&
+                <span>{paper.citations} {paper.citations === 1 ? "citation" : "citations"}</span>}
+            </div>
+            <h2><a href={paper.url} target="_blank" rel="noopener noreferrer">{paper.title}<ArrowUpRight aria-hidden size={19} /></a></h2>
+            <p><AuthorText authors={paper.authors} /></p>
+            <p className={styles.venue}>{paper.venue}</p>
+          </article>
+        </li>)}
+      </ol>
+      {compact && <button type="button" className="nh-link" onClick={() => {
+        setExpanded(true);
+        const nextPaper = document.getElementById("publication-results")?.children[limit];
+        requestAnimationFrame(() => nextPaper?.querySelector("a")?.focus({ preventScroll: true }));
+      }}>Show all {papers.length} publications <ChevronDown size={17} aria-hidden /></button>}
     </section>
   );
 }

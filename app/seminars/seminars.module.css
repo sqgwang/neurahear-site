@@ -1,0 +1,24 @@
+.list { border-top: 1px solid #95afab; }
+.list li { display: grid; grid-template-columns: 1fr 90px; align-items: center; border-bottom: 1px solid var(--line); }
+.list button { display: grid; grid-template-columns: 110px 1fr 26px; gap: 24px; width: 100%; text-align: left; align-items: start; padding-block: 24px; }
+.list button[aria-expanded="true"], .episode, .list a, .list svg { color: var(--teal); }
+.episode { padding-top: 3px; font-weight: 550; }
+.talk { display: grid; grid-template-columns: 130px 1fr; gap: 16px; line-height: 1.7; font-size: 17px; }
+.talk strong { font-weight: 600; }
+.talk + .talk { margin-top: 16px; }
+.list a { display: flex; font-size: 15px; align-items: center; gap: 6px; justify-self: end; min-height: 44px; }
+.list a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.player { grid-row: 2; grid-column: 1/-1; margin-bottom: 32px; }
+.player iframe { width: 100%; max-width: 912px; margin-inline: auto; aspect-ratio: 16/9; }
+@media (max-width: 880px) {
+  .list button { grid-template-columns: 88px 1fr 24px; gap: 14px; }
+  .talk { display: block; font-size: 16px; }
+  .talk strong { display: block; margin-bottom: 4px; }
+}
+@media (max-width: 660px) {
+  .list li { display: block; }
+  .list button { grid-template-columns: 1fr 24px; gap: 10px; padding: 19px 0 0; }
+  .list button > span:nth-child(2) { grid-column: 1/-1; grid-row: 2; }
+  .list a { width: fit-content; margin: 4px 0 9px; }
+  .player { margin: 12px 0 0; }
+}
